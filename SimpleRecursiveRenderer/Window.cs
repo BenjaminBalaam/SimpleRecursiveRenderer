@@ -2,6 +2,7 @@
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
+using OpenTK.Mathematics;
 using OpenTK;
 
 namespace SimpleRecursiveRenderer
@@ -16,6 +17,8 @@ namespace SimpleRecursiveRenderer
         // Similar but holds for the faces
         int ElementBufferObject;
 
+        Shader shader;
+
         public Window(int width, int height, string title) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title }) { }
 
         // Runs on window creation
@@ -25,6 +28,9 @@ namespace SimpleRecursiveRenderer
 
             // Sets the colour to black
             GL.ClearColor(0, 0, 0, 1);
+
+            // Creates the shader
+            shader = new Shader("shader.vert", "shader.frag");
 
             // Creates the two objects to hold the vertices
             // (However they will not hold anything yet as there are no vertices)
@@ -76,6 +82,11 @@ namespace SimpleRecursiveRenderer
 
             // Clears the screen
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
+
+            Matrix4 view = Matrix4.Identity;
+
+            // Runs the shader
+            shader.Use(ClientSize.X, ClientSize.Y, view);
 
             // Redraws all the triangles onto the screen
             GL.BindVertexArray(VertexArrayObject);

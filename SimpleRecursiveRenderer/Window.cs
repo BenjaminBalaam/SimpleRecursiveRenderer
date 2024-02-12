@@ -4,11 +4,14 @@ using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OpenTK.Mathematics;
 using OpenTK;
+using SimpleRecursiveRenderer.Models;
 
 namespace SimpleRecursiveRenderer
 {
     public class Window : GameWindow
     {
+        // Object which holds the world to be rendered
+        public World world;
 
         // Objects which hold references to where the vertices are stored
         int VertexBufferObject;
@@ -19,7 +22,10 @@ namespace SimpleRecursiveRenderer
 
         Shader shader;
 
-        public Window(int width, int height, string title) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title }) { }
+        public Window(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
+        {
+            this.world = world;
+        }
 
         // Runs on window creation
         protected override void OnLoad()

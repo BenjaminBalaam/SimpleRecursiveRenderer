@@ -20,6 +20,10 @@ namespace SimpleRecursiveRenderer
         // Similar but holds for the faces
         int ElementBufferObject;
 
+        // Holds the raw vertex and face data to be given to the shader
+        float[] vertices;
+        uint[] indices;
+
         Shader shader;
 
         public Window(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
@@ -32,6 +36,9 @@ namespace SimpleRecursiveRenderer
         {
             base.OnLoad();
 
+            // Takes the current scene and extracts the raw vertex and face data to give to the shader
+            ProccessWorld();
+
             // Sets the colour to black
             GL.ClearColor(0, 0, 0, 1);
 
@@ -39,7 +46,6 @@ namespace SimpleRecursiveRenderer
             shader = new Shader("shader.vert", "shader.frag");
 
             // Creates the two objects to hold the vertices
-            // (However they will not hold anything yet as there are no vertices)
             VertexBufferObject = GL.GenBuffer();
 
             VertexArrayObject = GL.GenVertexArray();
@@ -48,9 +54,35 @@ namespace SimpleRecursiveRenderer
             GL.BindVertexArray(VertexArrayObject);
             GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
 
-            // Does the same for the faces object
+            // Puts the vertex data into the buffer
+            GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsageHint.DynamicDraw);
+
+            // ### Tells the shader where each piece of data about each vertex is stored
+
+            // Position
+            GL.VertexAttribPointer(0, 3, VertexAttribPointerType.Float, false, 23 * sizeof(float), 0);
+            GL.EnableVertexAttribArray(0);
+
+            // Colour
+            GL.VertexAttribPointer(1, 4, VertexAttribPointerType.Float, false, 23 * sizeof(float), 3 * sizeof(float));
+            GL.EnableVertexAttribArray(1);
+
+            // Transform matrix
+            GL.VertexAttribPointer(2, 4, VertexAttribPointerType.Float, false, 23 * sizeof(float), 7 * sizeof(float));
+            GL.EnableVertexAttribArray(2);
+            GL.VertexAttribPointer(3, 4, VertexAttribPointerType.Float, false, 23 * sizeof(float), 11 * sizeof(float));
+            GL.EnableVertexAttribArray(3);
+            GL.VertexAttribPointer(4, 4, VertexAttribPointerType.Float, false, 23 * sizeof(float), 15 * sizeof(float));
+            GL.EnableVertexAttribArray(4);
+            GL.VertexAttribPointer(5, 4, VertexAttribPointerType.Float, false, 23 * sizeof(float), 19 * sizeof(float));
+            GL.EnableVertexAttribArray(5);
+
+            // Creates and sets the format of the face buffer
             ElementBufferObject = GL.GenBuffer();
             GL.BindBuffer(BufferTarget.ElementArrayBuffer, ElementBufferObject);
+
+            // Puts the face data into the buffer
+            GL.BufferData(BufferTarget.ElementArrayBuffer, indices.Length * sizeof(uint), indices, BufferUsageHint.DynamicDraw);
 
             // Enables the system which calculates the depth of a triangle so
             // further away ones are not drawn infront
@@ -62,9 +94,14 @@ namespace SimpleRecursiveRenderer
         {
             base.OnUpdateFrame(e);
 
+            // Takes the current scene and extracts the raw vertex and face data to give to the shader
+            ProccessWorld();
+
             // Rebinds the object based on any updates to the vertices
-            // (There are none as there are no vertices yet)
             GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
+
+            // Puts the updated vertex data into the buffer
+            GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsageHint.DynamicDraw);
 
             // Check to see if the window is focused
             if (!IsFocused)
@@ -89,17 +126,66 @@ namespace SimpleRecursiveRenderer
             // Clears the screen
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
-            Matrix4 view = Matrix4.Identity;
+            Matrix4 view = Matrix4.CreateTranslation(-world.camera.position) * Matrix4.CreateFromQuaternion(world.camera.rotation.Inverted());
 
             // Runs the shader
             shader.Use(ClientSize.X, ClientSize.Y, view);
 
             // Redraws all the triangles onto the screen
             GL.BindVertexArray(VertexArrayObject);
-            GL.DrawElements(PrimitiveType.Triangles, 0, DrawElementsType.UnsignedInt, 0);
+            GL.DrawElements(PrimitiveType.Triangles, indices.Length, DrawElementsType.UnsignedInt, 0);
 
             // Updates the screen
             SwapBuffers();
+        }
+
+        // Is called when the window is resized
+        protected override void OnResize(ResizeEventArgs e)
+        {
+            base.OnResize(e);
+
+            // Tells OpenGL the new window size
+            GL.Viewport(0, 0, e.Width, e.Height);
+        }
+
+        // Is called when the window is closed
+        protected override void OnUnload()
+        {
+            base.OnUnload();
+
+            // Closes the shader
+            shader.Dispose();
+        }
+
+        // Takes the current scene and extracts the raw vertex and face data to give to the shader
+        void ProccessWorld()
+        {
+            List<float> vert_list = new List<float>();
+            List<uint> tris_list = new List<uint>();
+
+            foreach (Models.Object obj in this.world.objects)
+            {
+                // Creates the transform matrix from the objects position and rotation
+                Matrix4 transform = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+
+                foreach (Vector3 vert in obj.mesh.vertices)
+                {
+                    // Adds all the vertex data to the list of vertex data
+                    vert_list.AddRange(new[] { vert.X, vert.Y, vert.Z });
+                    vert_list.AddRange(new[] { obj.colour.R, obj.colour.G, obj.colour.B, obj.colour.A });
+                    vert_list.AddRange(Helper.Matrix4ToArray(transform));
+                }
+
+                foreach (Triangle tri in obj.mesh.triangles)
+                {
+                    // Adds the face dtaa to the list of face data
+                    tris_list.AddRange(new[] { tri.v1, tri.v2, tri.v3 });
+                }
+            }
+
+            // Puts the collected data into the arrays
+            vertices = vert_list.ToArray();
+            indices = tris_list.ToArray();
         }
     }
 }

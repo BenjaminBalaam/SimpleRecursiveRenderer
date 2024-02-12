@@ -4,6 +4,7 @@ using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OpenTK.Mathematics;
 using OpenTK;
+using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
 
 namespace SimpleRecursiveRenderer
@@ -12,6 +13,14 @@ namespace SimpleRecursiveRenderer
     {
         // Object which holds the world to be rendered
         public World world;
+
+        // The object which displays the GUI on the screen
+        ImGuiController GuiController;
+
+        float uiDragSpeed = 0.03f;
+        
+        // Flags and settings to be used when creating the GUI window
+        ImGuiWindowFlags windowFlags;
 
         // Objects which hold references to where the vertices are stored
         int VertexBufferObject;
@@ -25,6 +34,13 @@ namespace SimpleRecursiveRenderer
         uint[] indices;
 
         Shader shader;
+
+        // Defining variables which the GUI edits
+        Vector3 objPos = Vector3.Zero;
+        Vector3 objEuler = Vector3.Zero;
+
+        Vector3 camPos = Vector3.Zero;
+        Vector3 camEuler = Vector3.Zero;
 
         public Window(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
         {
@@ -40,7 +56,7 @@ namespace SimpleRecursiveRenderer
             ProccessWorld();
 
             // Sets the colour to black
-            GL.ClearColor(0, 0, 0, 1);
+            GL.ClearColor(world.bgColour);
 
             // Creates the shader
             shader = new Shader("shader.vert", "shader.frag");
@@ -87,6 +103,19 @@ namespace SimpleRecursiveRenderer
             // Enables the system which calculates the depth of a triangle so
             // further away ones are not drawn infront
             GL.Enable(EnableCap.DepthTest);
+
+            // Creates the new GUI controller
+            GuiController = new ImGuiController(ClientSize.X, ClientSize.Y);
+
+            // Sets the flags for drawing GUI windows
+            windowFlags = ImGuiWindowFlags.NoTitleBar;
+
+            // Defines the starting values for the controls in the GUI
+            objPos = world.objects[0].position;
+            objEuler = Helper.RadiansToDegrees(world.objects[0].rotation.ToEulerAngles());
+
+            camPos = world.camera.position;
+            camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
         }
 
         // Runs every frame to process updates
@@ -126,6 +155,9 @@ namespace SimpleRecursiveRenderer
             // Clears the screen
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
+            // Updates the GUI Controller
+            GuiController.Update(this, (float)e.Time);
+
             Matrix4 view = Matrix4.CreateTranslation(-world.camera.position) * Matrix4.CreateFromQuaternion(world.camera.rotation.Inverted());
 
             // Runs the shader
@@ -134,6 +166,66 @@ namespace SimpleRecursiveRenderer
             // Redraws all the triangles onto the screen
             GL.BindVertexArray(VertexArrayObject);
             GL.DrawElements(PrimitiveType.Triangles, indices.Length, DrawElementsType.UnsignedInt, 0);
+            
+            // Creates the GUI window
+            ImGui.Begin("Menu", windowFlags);
+
+            // Create a tab bar at the top of the screen
+            if (ImGui.BeginTabBar("Main"))
+            {
+                // Creates the object tab
+                if (ImGui.BeginTabItem("Object"))
+                {
+                    // Allows the user to edit the object position and rotation
+                    ImGui.Text("Position");
+                    ImGui.DragFloat("X: ", ref objPos.X, uiDragSpeed);
+                    ImGui.DragFloat("Y: ", ref objPos.Y, uiDragSpeed);
+                    ImGui.DragFloat("Z: ", ref objPos.Z, uiDragSpeed);
+
+                    ImGui.Text("Rotation");
+                    ImGui.DragFloat("Pitch: ", ref objEuler.X, uiDragSpeed);
+                    ImGui.DragFloat("Yaw: ", ref objEuler.Y, uiDragSpeed);
+                    ImGui.DragFloat("Roll: ", ref objEuler.Z, uiDragSpeed);
+
+                    // Updates the world to have the new position and rotation for the object
+                    world.objects[0].position = objPos;
+                    world.objects[0].rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
+
+                    ImGui.EndTabItem();
+                }
+                // Creates the camera tab
+                if (ImGui.BeginTabItem("Camera"))
+                {
+                    // Allows the user to edit the camera position and rotation
+                    ImGui.Text("Position");
+                    ImGui.DragFloat("X: ", ref camPos.X, uiDragSpeed);
+                    ImGui.DragFloat("Y: ", ref camPos.Y, uiDragSpeed);
+                    ImGui.DragFloat("Z: ", ref camPos.Z, uiDragSpeed);
+
+                    ImGui.Text("Rotation");
+                    ImGui.DragFloat("Pitch: ", ref camEuler.X, uiDragSpeed);
+                    ImGui.DragFloat("Yaw: ", ref camEuler.Y, uiDragSpeed);
+                    ImGui.DragFloat("Roll: ", ref camEuler.Z, uiDragSpeed);
+
+                    // Updates the world to have the new position and rotation for the camera
+                    world.camera.position = camPos;
+                    world.camera.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(camEuler));
+
+                    ImGui.EndTabItem();
+                }
+                // Creates the world tab
+                if (ImGui.BeginTabItem("World"))
+                {
+                    ImGui.EndTabItem();
+                }
+                ImGui.EndTabBar();
+            }
+
+            ImGui.End();
+
+            // Tells the GUI controller to draw the GUI to the screen
+            GuiController.Render();
+            ImGuiController.CheckGLError("End of frame");
 
             // Updates the screen
             SwapBuffers();
@@ -146,6 +238,9 @@ namespace SimpleRecursiveRenderer
 
             // Tells OpenGL the new window size
             GL.Viewport(0, 0, e.Width, e.Height);
+
+            // Tells the GUI controller the new window size
+            GuiController.WindowResized(ClientSize.X, ClientSize.Y);
         }
 
         // Is called when the window is closed
@@ -155,6 +250,13 @@ namespace SimpleRecursiveRenderer
 
             // Closes the shader
             shader.Dispose();
+        }
+
+        // Is called when a key is pressed
+        protected override void OnKeyDown(KeyboardKeyEventArgs e)
+        {
+            // Tells the GUI a key has been pressed
+            ImGui.GetIO().AddInputCharacter((uint)e.Key);
         }
 
         // Takes the current scene and extracts the raw vertex and face data to give to the shader

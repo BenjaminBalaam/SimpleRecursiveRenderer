@@ -8,6 +8,7 @@ using SimpleRecursiveRenderer.Models;
 using System.ComponentModel;
 using System.Reflection;
 using System.Text;
+using System.ComponentModel.Design;
 
 namespace SimpleRecursiveRenderer
 {
@@ -47,6 +48,8 @@ namespace SimpleRecursiveRenderer
         Vector3 objPos;
         Vector3 objEuler;
         Vector3 objScale;
+        bool objLockedScale;
+        Vector3 objOldScale;
 
         // Camera data
         Vector3 camPos;
@@ -154,7 +157,7 @@ namespace SimpleRecursiveRenderer
 
             ImGui.Begin("Side Menu", ImGuiWindowFlags.NoSavedSettings);
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
-            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 600));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 625));
             ImGui.End();
             ImGui.Begin("Save Project", ImGuiWindowFlags.NoSavedSettings);
             ImGui.SetWindowPos(new System.Numerics.Vector2(300, 0));
@@ -319,6 +322,8 @@ namespace SimpleRecursiveRenderer
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
             objScale = selected_object.scale;
+            objLockedScale = false;
+            objOldScale = objScale;
 
             // Camera data
             camPos = world.camera.position;
@@ -517,6 +522,32 @@ namespace SimpleRecursiveRenderer
         {
             selected_object.position = objPos;
             selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
+
+            if (objLockedScale)
+            {
+                if (objOldScale.X != objScale.X)
+                {
+                    float scaler = objScale.X / objOldScale.X;
+
+                    objScale.Y *= scaler;
+                    objScale.Z *= scaler;
+                }
+                else if (objOldScale.Y != objScale.Y)
+                {
+                    float scaler = objScale.Y / objOldScale.Y;
+
+                    objScale.X *= scaler;
+                    objScale.Z *= scaler;
+                }
+                else if (objOldScale.Z != objScale.Z)
+                {
+                    float scaler = objScale.Z / objOldScale.Z;
+
+                    objScale.X *= scaler;
+                    objScale.Y *= scaler;
+                }
+            }
+
             selected_object.scale = objScale;
 
             world.camera.position = camPos;
@@ -554,10 +585,14 @@ namespace SimpleRecursiveRenderer
                     ImGui.DragFloat("Yaw", ref objEuler.Y, uiDragSpeed);
                     ImGui.DragFloat("Roll", ref objEuler.Z, uiDragSpeed);
 
+                    objOldScale = objScale;
+
                     ImGui.Text("Scale");
                     ImGui.DragFloat("X##Scale", ref objScale.X, uiDragSpeed);
                     ImGui.DragFloat("Y##Scale", ref objScale.Y, uiDragSpeed);
                     ImGui.DragFloat("Z##Scale", ref objScale.Z, uiDragSpeed);
+
+                    ImGui.Checkbox("Lock Scale Ratio", ref objLockedScale);
 
                     if (ImGui.Button("Edit Material"))
                     {

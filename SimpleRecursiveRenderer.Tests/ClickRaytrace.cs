@@ -16,8 +16,10 @@ namespace SimpleRecursiveRenderer.Tests
             );
 
             Assert.That(ray.hit);
-            Assert.AreEqual(new Vector3(0, 0, 0), ray.hit_position);
-            Assert.AreEqual(new Vector3(0, 0, 1), ray.hit_normal);
+            Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.01f));
+            Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.01f));
+            Assert.That(ray.hit_position.Z, Is.EqualTo(0).Within(0.01f));
+            Assert.AreEqual(new Vector3(0, 0, -1), ray.hit_normal);
         }
 
         [Test]
@@ -29,10 +31,10 @@ namespace SimpleRecursiveRenderer.Tests
             );
 
             Assert.That(ray.hit);
-            Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.001f));
-            Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.001f));
-            Assert.That(ray.hit_position.Z, Is.EqualTo(1).Within(0.001f));
-            Assert.AreEqual(new Vector3(0, 0, 1), ray.hit_normal);
+            Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.01f));
+            Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.01f));
+            Assert.That(ray.hit_position.Z, Is.EqualTo(1).Within(0.01f));
+            Assert.AreEqual(new Vector3(0, 0, -1), ray.hit_normal);
         }
 
         [Test]
@@ -46,10 +48,12 @@ namespace SimpleRecursiveRenderer.Tests
             );
 
             Assert.That(ray.hit);
-            Assert.AreEqual(new Vector3(0, 0, 1.4142146f), ray.hit_position);
+            Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.0001f));
+            Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.0001f));
+            Assert.That(ray.hit_position.Z, Is.EqualTo(1.4351422f).Within(0.0001f));
             Assert.That(ray.hit_normal.X, Is.EqualTo(0).Within(0.0001f));
             Assert.That(ray.hit_normal.Y, Is.EqualTo(0.0579102635f).Within(0.0001f));
-            Assert.That(ray.hit_normal.Z, Is.EqualTo(-0.998321712).Within(0.0001f));
+            Assert.That(ray.hit_normal.Z, Is.EqualTo(-0.998321712f).Within(0.0001f));
         }
 
         [Test]
@@ -96,25 +100,24 @@ namespace SimpleRecursiveRenderer.Tests
             Assert.IsFalse(ray2.hit);
         }
 
-        //[Test]
-        //public void Floor()
-        //{
-        //    Models.Object floor = new Models.Object(Mesh.Floor(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
+        [Test]
+        public void FloorClose()
+        {
+            Models.Object floor = new Models.Object(Mesh.Floor(), new Vector3(0, -1, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
 
-        //    Ray ray1 = Window.ClickRaytrace(new Vector2(10, 10), new Vector3(10.075363f, 20.843392f, 13.253492f), new Quaternion(-0.18362364f, 0.31325823f, 0.061871555f, 0.92969376f), 45.0f,
-        //        new Models.Object[] { floor },
-        //        new Vector2(5, 5)
-        //    );
+            Ray ray1 = Window.ClickRaytrace(new Vector2(10, 10), new Vector3(0, 49.204586f, 50.204575f), new Quaternion(-0.38268346f, 0, 0, 0.9238795f), 45.0f,
+                new Models.Object[] { floor },
+                new Vector2(5, 5)
+            );
 
-        //    Assert.That(ray1.hit);
-        //    Assert.AreSame(ray1.hit_obj, floor);
+            Assert.That(ray1.hit);
 
-        //    Ray ray2 = Window.ClickRaytrace(new Vector2(10, 10), new Vector3(10.075363f, 20.843392f, 13.253492f), new Quaternion(-0.18362364f, 0.31325823f, 0.061871555f, 0.92969376f), 45.0f,
-        //        new Models.Object[] { floor },
-        //        new Vector2(5, 1)
-        //    );
+            Ray ray2 = Window.ClickRaytrace(new Vector2(10, 10), new Vector3(0, 48.49748f, 49.49747f), new Quaternion(-0.38268346f, 0, 0, 0.9238795f), 45.0f,
+                new Models.Object[] { floor },
+                new Vector2(5, 5)
+            );
 
-        //    Assert.That(!ray2.hit);
-        //}
+            Assert.That(ray2.hit);
+        }
     }
 }

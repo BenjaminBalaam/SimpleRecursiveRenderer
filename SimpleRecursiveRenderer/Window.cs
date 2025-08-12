@@ -7,6 +7,7 @@ using OpenTK;
 using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
 using OpenTK.Platform.Windows;
+using System;
 
 namespace SimpleRecursiveRenderer
 {
@@ -43,7 +44,7 @@ namespace SimpleRecursiveRenderer
 
         System.Numerics.Vector4 bgColour = System.Numerics.Vector4.Zero;
 
-        float orbitDistance = 5;
+        float orbitDistance = 0;
         Vector3 orbitPos = Vector3.Zero;
 
         Vector3 viewPos = Vector3.Zero;
@@ -116,8 +117,9 @@ namespace SimpleRecursiveRenderer
 
             bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgColour);
 
-            viewPos = new Vector3(0, 200, 200);
-            viewRot = Quaternion.FromEulerAngles(-float.Pi/4, 0, 0);
+            viewPos = world.camera.position;
+            viewRot = world.camera.rotation;
+            orbitDistance = world.camera.position.Length;
         }
 
         protected override void OnUpdateFrame(FrameEventArgs e)
@@ -182,25 +184,9 @@ namespace SimpleRecursiveRenderer
                 if (ray.hit)
                 {
                     Console.Write(ray.hit_obj.name);
+                    selected_object = ray.hit_obj;
+                    ReassignUI();
                 }
-
-                //for (float y = -1; y < 1; y += 0.02f)
-                //{
-                //    for (float x = -1; x < 1; x += 0.02f)
-                //    {
-                //        Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, new Vector2(x, y));
-
-                //        if (ray.hit)
-                //        {
-                //            Console.Write(ray.hit_obj.name[ray.hit_obj.name.Length - 1]);
-                //        }
-                //        else
-                //        {
-                //            Console.Write(" ");
-                //        }
-                //    }
-                //    Console.WriteLine("");
-                //}
             }
         }
 
@@ -308,6 +294,13 @@ namespace SimpleRecursiveRenderer
             ImGui.GetIO().AddInputCharacter((uint)e.Key);
         }
 
+        void ReassignUI()
+        {
+            objPos = selected_object.position;
+            objEuler = selected_object.rotation.ToEulerAngles();
+            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
+        }
+
         void ProccessWorld()
         {
             List<float> vert_list = new List<float>();
@@ -352,7 +345,7 @@ namespace SimpleRecursiveRenderer
 
                 Matrix4 transform = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
                 Matrix4 view = Matrix4.CreateTranslation(-view_pos) * Matrix4.CreateFromQuaternion(view_rot.Inverted());
-                Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(cam_FOV), (float)window_size.X / (float)window_size.Y, 0.1f, 100.0f);
+                Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(cam_FOV), (float)window_size.X / (float)window_size.Y, 0.1f, 1000.0f);
 
                 Vector3[] verts = new Vector3[obj.mesh.vertices.Length];
 
@@ -363,10 +356,10 @@ namespace SimpleRecursiveRenderer
                     verts[tri.v3] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v3], 1) * transform * view * projection);
                 }
 
-                objs[i] = new Models.Object(new Mesh(verts, obj.mesh.triangles), obj.position, obj.rotation, obj.colour, obj.name);
+                objs[i] = new Models.Object(new Mesh(verts, obj.mesh.triangles), Vector3.Zero, Quaternion.Identity, obj.colour, obj.name);
             }
 
-            Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, 0), Vector3.UnitZ);
+            Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, -1), Vector3.UnitZ);
 
             ray.Cast(objs);
 

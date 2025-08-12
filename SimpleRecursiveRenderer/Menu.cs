@@ -158,7 +158,7 @@ namespace SimpleRecursiveRenderer
             {
                 ImGui.PushFont(tiny_font);
 
-                ImGui.Begin("Load Project", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+                ImGui.Begin("Load Project", ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
 
                 ImGui.SetWindowPos(new System.Numerics.Vector2(20, 20));
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));

@@ -22,9 +22,11 @@ namespace SimpleRecursiveRenderer.Models
             this.light_strength = light_strength;
         }
 
-        public void MaterialGui(ImGuiWindowFlags windowFlags, ImFontPtr font, float uiDragSpeed)
+        public void MaterialGui(ref bool is_open,  ImFontPtr font, float uiDragSpeed)
         {
-            ImGui.Begin("Material Editor", windowFlags);
+            ImGui.Begin("Material Editor", ref is_open, ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse);
+
+            ImGui.SetWindowSize(new System.Numerics.Vector2(250, 320));
 
             ImGui.PushFont(font);
 
@@ -34,20 +36,37 @@ namespace SimpleRecursiveRenderer.Models
 
             ImGui.Text("Material");
 
-            ImGui.ColorEdit4("Base Colour", ref v_colour);
-            ImGui.DragFloat("Smoothness", ref smoothness, uiDragSpeed);
-            ImGui.ColorEdit4("Specular Colour", ref v_specular_colour);
-            ImGui.DragFloat("Specular Probability", ref specular_p, uiDragSpeed);
-            ImGui.ColorEdit4("Light Colour", ref v_light_colour);
-            ImGui.DragFloat("Light Strength", ref light_strength, uiDragSpeed);
+            ImGui.Separator();
 
-            colour = new Color4(v_colour.X, v_colour.Y, v_colour.Z, v_colour.W);
-            specular_colour = new Color4(v_specular_colour.X, v_specular_colour.Y, v_specular_colour.Z, v_specular_colour.W);
-            light_colour = new Color4(v_light_colour.X, v_light_colour.Y, v_light_colour.Z, v_light_colour.W);
+            ImGui.PushItemWidth(235);
+
+            ImGui.Text("Base Colour");
+            ImGui.ColorEdit4("##basecolour", ref v_colour);
+
+            ImGui.Text("Smoothness");
+            ImGui.DragFloat("##smoothness", ref smoothness, uiDragSpeed);
+
+            ImGui.Text("Specular Colour");
+            ImGui.ColorEdit4("##specularcolour", ref v_specular_colour);
+
+            ImGui.Text("Specular Probability");
+            ImGui.DragFloat("##specularprobability", ref specular_p, uiDragSpeed);
+
+            ImGui.Text("Light Colour");
+            ImGui.ColorEdit4("##lightcolour", ref v_light_colour);
+
+            ImGui.Text("Light Strength");
+            ImGui.DragFloat("##lightstrength", ref light_strength, uiDragSpeed);
+
+            ImGui.PopItemWidth();
 
             ImGui.PopFont();
 
             ImGui.End();
+
+            colour = new Color4(v_colour.X, v_colour.Y, v_colour.Z, v_colour.W);
+            specular_colour = new Color4(v_specular_colour.X, v_specular_colour.Y, v_specular_colour.Z, v_specular_colour.W);
+            light_colour = new Color4(v_light_colour.X, v_light_colour.Y, v_light_colour.Z, v_light_colour.W);
         }
 
         public string ToSave()

@@ -26,12 +26,12 @@ namespace SimpleRecursiveRenderer
 
         public bool result;
         public string file_name;
+        public int current_extension;
 
-        public static FileBrowser GetFolderPicker(object o, string startingPath, string type)
-            => GetFilePicker(o, startingPath, type, null, true);
-
-        public static FileBrowser GetFilePicker(object o, string startingPath, string type, string searchFilter = null, bool onlyAllowFolders = false)
+        public static FileBrowser GetFilePicker(object o, string startingPath, string type, string searchFilter = null)
         {
+            bool onlyAllowFolders = false;
+
             if (File.Exists(startingPath))
             {
                 startingPath = new FileInfo(startingPath).DirectoryName;
@@ -52,6 +52,7 @@ namespace SimpleRecursiveRenderer
 
                 fp.type = type;
                 fp.file_name = "";
+                fp.current_extension = 0;
 
                 if (searchFilter != null)
                 {
@@ -115,7 +116,11 @@ namespace SimpleRecursiveRenderer
                             var name = Path.GetFileName(fse);
                             ImGui.PushStyleColor(ImGuiCol.Text, (uint)Color4.Yellow.ToArgb());
                             if (ImGui.Selectable(name + "/", false, ImGuiSelectableFlags.DontClosePopups))
+                            {
                                 CurrentFolder = fse;
+
+                                SelectedFile = Path.Combine(CurrentFolder, file_name);
+                            }
                             ImGui.PopStyleColor();
                         }
                         else
@@ -129,25 +134,39 @@ namespace SimpleRecursiveRenderer
                                 file_name = name;
                             }
 
-                            if (ImGui.IsMouseDoubleClicked(0))
-                            {
-                                result = true;
-                                ImGui.CloseCurrentPopup();
-                            }
+                            //if (ImGui.IsMouseDoubleClicked(0))
+                            //{
+                            //    result = true;
+                            //    ImGui.CloseCurrentPopup();
+                            //}
                         }
                     }
                 }
             }
             ImGui.EndChildFrame();
 
-            if (type == "save")
+            if (type == "save" || type == "save_image")
             {
-                ImGui.PushItemWidth(400);
-                if (ImGui.InputText("", ref file_name, 128, ImGuiInputTextFlags.None))
+                ImGui.PushItemWidth(300);
+                if (ImGui.InputText("##filename", ref file_name, 128, ImGuiInputTextFlags.None))
                 {
                     SelectedFile = Path.Combine(CurrentFolder, file_name);
                 }
                 ImGui.PopItemWidth();
+
+                if (type == "save_image")
+                {
+                    ImGui.PushItemWidth(100 - ImGui.GetStyle().ItemSpacing.X);
+
+                    float pos = ImGui.GetCursorPosY();
+
+                    ImGui.SameLine();
+                    ImGui.ListBox("##extension", ref current_extension, AllowedExtensions.ToArray(), 3);
+
+                    ImGui.SetCursorPosY(pos);
+
+                    ImGui.PopItemWidth();
+                }
             }
 
             if (ImGui.Button("Cancel"))
@@ -159,7 +178,7 @@ namespace SimpleRecursiveRenderer
 
             string button_name = "";
 
-            if (type == "save")
+            if (type == "save" || type == "save_image")
             {
                 button_name = "Save";
             }
@@ -175,11 +194,26 @@ namespace SimpleRecursiveRenderer
                 {
                     if (SelectedFile.Length < 3)
                     {
-                        SelectedFile += ".srr";
+                        SelectedFile += AllowedExtensions[current_extension];
                     }
-                    else if (SelectedFile.Substring(SelectedFile.Length - 4, 4).ToLower() != ".srr")
+                    else
                     {
-                        SelectedFile += ".srr";
+                        string extension = SelectedFile.Substring(SelectedFile.Length - 4, 4).ToLower();
+
+                        int correct_extension = -1;
+
+                        for (int i = 0; i < AllowedExtensions.Count; i++)
+                        {
+                            if (extension == AllowedExtensions[i])
+                            {
+                                correct_extension = i;
+                            }
+                        }
+
+                        if (correct_extension == -1)
+                        {
+                            SelectedFile += AllowedExtensions[current_extension];
+                        }
                     }
 
                     result = true;

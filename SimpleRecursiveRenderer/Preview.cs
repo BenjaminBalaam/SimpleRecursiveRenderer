@@ -80,7 +80,7 @@ namespace SimpleRecursiveRenderer
         public override void OnLoad()
         {
             // Creates the shader object
-            shader = new PreviewShader("preview_shader.vert", "preview_shader.frag", "shader.compute");
+            shader = new PreviewShader("preview_shader.vert", "preview_shader.frag");
 
             // Creates the vertices and faces raw data based on the world
             CreateRawData();
@@ -144,6 +144,9 @@ namespace SimpleRecursiveRenderer
             ImGui.Begin("Side Menu");
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
             ImGui.SetWindowSize(new System.Numerics.Vector2(300, 450));
+            ImGui.End();
+            ImGui.Begin("Save Project");
+            ImGui.SetWindowPos(new System.Numerics.Vector2(300, 0));
             ImGui.End();
 
             // <Fonts>
@@ -310,7 +313,7 @@ namespace SimpleRecursiveRenderer
             // General global data
             mouse_clicked = false;
             mouse_can_scroll = false;
-            shifting = false;
+            shifting = false; 
             file_browser_open = false;
             material_open = "";
         }
@@ -504,6 +507,8 @@ namespace SimpleRecursiveRenderer
                 {
                     ImGui.Text(selected_object.name);
 
+                    ImGui.Separator();
+
                     ImGui.Text("Position");
                     ImGui.DragFloat("X", ref objPos.X, uiDragSpeed);
                     ImGui.DragFloat("Y", ref objPos.Y, uiDragSpeed);
@@ -521,7 +526,12 @@ namespace SimpleRecursiveRenderer
 
                     if (material_open == "object")
                     {
-                        selected_object.material.MaterialGui(windowFlags, small_font, uiDragSpeed);
+                        bool is_open = true;
+                        selected_object.material.MaterialGui(ref is_open, small_font, uiDragSpeed);
+                        if (!is_open)
+                        {
+                            material_open = "";
+                        }
                     }
 
                     if (ImGui.Button("Focus Object"))
@@ -561,6 +571,8 @@ namespace SimpleRecursiveRenderer
                 }
                 if (ImGui.BeginTabItem("World"))
                 {
+                    ImGui.Text("Background Material");
+
                     if (ImGui.Button("Edit Material"))
                     {
                         material_open = "object";
@@ -568,7 +580,12 @@ namespace SimpleRecursiveRenderer
 
                     if (material_open == "world")
                     {
-                        world.bgMaterial.MaterialGui(windowFlags, small_font, uiDragSpeed);
+                        bool is_open = true;
+                        world.bgMaterial.MaterialGui(ref is_open, small_font, uiDragSpeed);
+                        if (!is_open)
+                        {
+                            material_open = "";
+                        }
                     }
 
                     ImGui.EndTabItem();
@@ -605,7 +622,7 @@ namespace SimpleRecursiveRenderer
 
             if (file_browser_open)
             {
-                ImGui.Begin("Save Project", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+                ImGui.Begin("Save Project", windowFlags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
 
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 

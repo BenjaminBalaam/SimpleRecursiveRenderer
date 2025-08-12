@@ -7,18 +7,15 @@ namespace SimpleRecursiveRenderer
     public class PreviewShader
     {
         int Handle;
-        int Compute;
 
-        public PreviewShader(string vertexPath, string fragmentPath, string computePath)
+        public PreviewShader(string vertexPath, string fragmentPath)
         {
             int VertexShader;
             int FragmentShader;
-            int ComputeShader;
 
             // Read in shaders
             string VertexShaderSource = File.ReadAllText(vertexPath);
             string FragmentShaderSource = File.ReadAllText(fragmentPath);
-            string ComputeShaderSource = File.ReadAllText(computePath);
 
             // Creates the shaders
             VertexShader = GL.CreateShader(ShaderType.VertexShader);
@@ -26,9 +23,6 @@ namespace SimpleRecursiveRenderer
 
             FragmentShader = GL.CreateShader(ShaderType.FragmentShader);
             GL.ShaderSource(FragmentShader, FragmentShaderSource);
-
-            ComputeShader = GL.CreateShader(ShaderType.ComputeShader);
-            GL.ShaderSource(ComputeShader, ComputeShaderSource);
 
             // <Compiles the shaders>
             GL.CompileShader(VertexShader);
@@ -50,16 +44,6 @@ namespace SimpleRecursiveRenderer
                 string infoLog = GL.GetShaderInfoLog(FragmentShader);
                 Console.WriteLine(infoLog);
             }
-
-            GL.CompileShader(ComputeShader);
-
-            // Outputs any errors
-            GL.GetShader(ComputeShader, ShaderParameter.CompileStatus, out int success3);
-            if (success3 == 0)
-            {
-                string infoLog = GL.GetShaderInfoLog(ComputeShader);
-                Console.WriteLine(infoLog);
-            }
             // </>
 
             // Creates the preview rendering program with the shaders
@@ -78,28 +62,11 @@ namespace SimpleRecursiveRenderer
                 Console.WriteLine(infoLog);
             }
 
-            // Creates the compute program
-            Compute = GL.CreateProgram();
-
-            GL.AttachShader(Compute, ComputeShader);
-
-            GL.LinkProgram(Compute);
-
-            // Outputs any errors
-            GL.GetProgram(Compute, GetProgramParameterName.LinkStatus, out int success5);
-            if (success5 == 0)
-            {
-                string infoLog = GL.GetProgramInfoLog(Compute);
-                Console.WriteLine(infoLog);
-            }
-
             // Closes the shaders
             GL.DetachShader(Handle, VertexShader);
             GL.DetachShader(Handle, FragmentShader);
-            GL.DetachShader(Compute, ComputeShader);
             GL.DeleteShader(FragmentShader);
             GL.DeleteShader(VertexShader);
-            GL.DeleteShader(ComputeShader);
         }
 
         public void Use(int width, int height, Matrix4 view, float FOV)
@@ -114,12 +81,6 @@ namespace SimpleRecursiveRenderer
             SetMatrix4("view", view);
             SetMatrix4("projection", projection);
             
-        }
-        
-        public void ExecuteCompute()
-        {
-            // Runs the compute shader
-            GL.UseProgram(Compute);
         }
 
         // <Methods to give different types of data to the preview rendering shader>

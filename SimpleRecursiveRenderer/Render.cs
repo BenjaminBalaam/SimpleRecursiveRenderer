@@ -1,13 +1,10 @@
 ﻿using OpenTK.Graphics.OpenGL4;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.GraphicsLibraryFramework;
-using OpenTK.Windowing.Desktop;
-using System;
 using OpenTK.Mathematics;
 using SimpleRecursiveRenderer.Models;
 using ImGuiNET;
-using System.Security.Cryptography;
-using System.Diagnostics;
+using System.Drawing;
 
 namespace SimpleRecursiveRenderer
 {
@@ -19,7 +16,6 @@ namespace SimpleRecursiveRenderer
         RenderShader shader;
         Texture texture;
         Random random;
-        bool threads_close;
 
         // OpenGL Buffers and Arrays
         int VertexBufferObject;
@@ -44,6 +40,11 @@ namespace SimpleRecursiveRenderer
 
         // Samples
         int current_sample;
+
+        // General global data
+        bool threads_close;
+        bool mouse_can_scroll;
+        bool file_browser_open;
 
         public Render(World world)
         {
@@ -126,6 +127,9 @@ namespace SimpleRecursiveRenderer
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
             ImGui.SetWindowSize(new System.Numerics.Vector2(200, 250));
             ImGui.End();
+            ImGui.Begin("Save Image");
+            ImGui.SetWindowPos(new System.Numerics.Vector2(200, 0));
+            ImGui.End();
 
             // <Fonts>
             small_font = io.Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 15);
@@ -148,6 +152,10 @@ namespace SimpleRecursiveRenderer
 
             // Samples
             current_sample = 0;
+
+            // General global data
+            mouse_can_scroll = false;
+            file_browser_open = false;
         }
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
@@ -204,7 +212,16 @@ namespace SimpleRecursiveRenderer
 
         public override void OnMouseWheel(MouseWheelEventArgs e)
         {
+            ImGui.GetIO().AddMouseWheelEvent(e.OffsetX, e.OffsetY);
 
+            if (ImGui.GetIO().WantCaptureMouse)
+            {
+                mouse_can_scroll = false;
+
+                return;
+            }
+
+            mouse_can_scroll = true;
         }
 
         public override void OnKeyDown(KeyboardKeyEventArgs e)
@@ -237,7 +254,30 @@ namespace SimpleRecursiveRenderer
 
             if (ImGui.Button("Save to file", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
             {
-                Console.WriteLine("TODO: Save Image");
+                file_browser_open = true;
+            }
+
+            if (file_browser_open)
+            {
+                ImGui.Begin("Save Image", windowFlags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+
+                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 531));
+
+                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "save_image", ".png|.jpg|.bmp");
+
+                if (browser.Draw())
+                {
+                    if (browser.result)
+                    {
+                        SaveImage(browser.SelectedFile);
+
+                        FileBrowser.RemoveFilePicker(browser);
+                    }
+
+                    file_browser_open = false;
+                }
+
+                ImGui.End();
             }
 
             if (ImGui.Button("Return to editor", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
@@ -355,7 +395,12 @@ namespace SimpleRecursiveRenderer
 
                     ray_colour *= Vector3.Lerp(Helper.ColourToVector(material.colour), Helper.ColourToVector(material.specular_colour), is_specular ? 1 : 0);
 
-                    ray_colour *= 1 / MathHelper.Max(ray_colour.X, MathHelper.Max(ray_colour.Y, ray_colour.Z));
+                    float max = MathHelper.Max(ray_colour.X, MathHelper.Max(ray_colour.Y, ray_colour.Z));
+
+                    if (max != 0)
+                    {
+                        ray_colour *= 1 / max;
+                    }
                 }
                 else
                 {
@@ -373,6 +418,47 @@ namespace SimpleRecursiveRenderer
                 }
             }
             return total_light;
+        }
+
+        void SaveImage(string path)
+        {
+            Bitmap bmp = new Bitmap(world.resolution.X, world.resolution.Y);
+
+            for (int y = 0; y < world.resolution.Y; y++)
+            {
+                for (int x = 0; x < world.resolution.X; x++)
+                {
+                    int r = (int)MathHelper.Round(pixels_to_file[y, x].R * 255);
+                    int g = (int)MathHelper.Round(pixels_to_file[y, x].G * 255);
+                    int b = (int)MathHelper.Round(pixels_to_file[y, x].B * 255);
+                    int a = (int)MathHelper.Round(pixels_to_file[y, x].A * 255);
+
+                    bmp.SetPixel(x, world.resolution.Y - y - 1, Color.FromArgb(a, r, g, b));
+                }
+            }
+
+            string extension = path.Substring(path.Length - 4, 4).ToLower();
+
+            System.Drawing.Imaging.ImageFormat format;
+
+            if (extension == ".png")
+            {
+                format = System.Drawing.Imaging.ImageFormat.Png;
+            }
+            else if (extension == ".jpg")
+            {
+                format = System.Drawing.Imaging.ImageFormat.Jpeg;
+            }
+            else if (extension == ".bmp")
+            {
+                format = System.Drawing.Imaging.ImageFormat.Bmp;
+            }
+            else
+            {
+                format = System.Drawing.Imaging.ImageFormat.Png;
+            }
+
+            bmp.Save(path, format);
         }
 
         Vector3 RandomDirection()
@@ -399,6 +485,9 @@ namespace SimpleRecursiveRenderer
 
             // The gui must be deleted before the Menu is closed
             GuiController.Dispose();
+
+            // The shader must be deleted before the Preview is closed
+            shader.Dispose();
         }
     }
 }

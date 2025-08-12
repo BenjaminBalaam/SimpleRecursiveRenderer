@@ -48,7 +48,7 @@ namespace SimpleRecursiveRenderer
 
             // <Fonts>
             small_font = io.Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 15);
-            big_font = io.Fonts.AddFontFromFileTTF(@"Forque.ttf", 40);
+            big_font = io.Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 30);
 
             // Reloads font textures for new fonts
             GuiController.CreateDeviceResources();
@@ -114,7 +114,7 @@ namespace SimpleRecursiveRenderer
             // Everything until the font is popped will use the big font
             ImGui.PushFont(big_font);
 
-            ImGui.Text("Render");
+            ImGui.Text("RENDER");
 
             ImGui.PopFont();
 

@@ -1,10 +1,10 @@
-﻿using OpenTK.Graphics.OpenGL4;
-using OpenTK.Windowing.Common;
+﻿using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OpenTK.Mathematics;
 using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
+using OpenTK.Graphics.OpenGL;
 
 namespace SimpleRecursiveRenderer
 {
@@ -389,7 +389,6 @@ namespace SimpleRecursiveRenderer
                 {
                     // If left clicked, a ray is cast from where they clicked
                     Ray ray = MouseRayCast(mouseState.Position);
-                    //Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, mouseState.Position);
 
                     // If the ray hit an object make this the selected object and update the gui accordingly
                     if (ray.hit)
@@ -522,14 +521,25 @@ namespace SimpleRecursiveRenderer
 
         public Ray MouseRayCast(Vector2 click_pos)
         {
-            Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, -1), Vector3.UnitZ);
+            Vector3 pixel_vector = CalculatePixelVector(click_pos);
 
-            Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
-            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(camFOV), (float)window_size.X / (float)window_size.Y, 0.1f, 1000.0f);
+            Vector3 direction = (pixel_vector * Matrix3.CreateFromQuaternion(viewRot)).Normalized();
 
-            ray.Cast(world.objects, view, projection);
+            Ray ray = new Ray(viewPos, direction);
+
+            ray.Cast(world.objects);
 
             return ray;
+        }
+
+        public Vector3 CalculatePixelVector(Vector2 click_pos)
+        {
+            float z = -window_size.Y / (2 * (float)MathHelper.Tan(MathHelper.DegreesToRadians(camFOV) / 2));
+
+            float x = click_pos.X - window_size.X / 2;
+            float y = window_size.Y / 2 - click_pos.Y;
+
+            return new Vector3(x, y, z);
         }
 
         void ReassignGui()

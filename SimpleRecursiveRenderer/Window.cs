@@ -208,7 +208,7 @@ namespace SimpleRecursiveRenderer
                         new Color4(1.0f, 1.0f, 0.0f, 1.0f),
                         "Cube4"
                 )
-            }, new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f));
+            }, new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(0, 0, 0), 45.0f));
         }
     }
 }

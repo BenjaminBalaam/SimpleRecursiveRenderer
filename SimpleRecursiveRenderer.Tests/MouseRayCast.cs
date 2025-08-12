@@ -84,8 +84,8 @@ namespace SimpleRecursiveRenderer.Tests
             Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.0001f));
             Assert.That(ray.hit_position.Z, Is.EqualTo(1.41421342f).Within(0.0001f));
             Assert.That(ray.hit_normal.X, Is.EqualTo(0).Within(0.0001f));
-            Assert.That(ray.hit_normal.Y, Is.EqualTo(0.00144287501f).Within(0.0001f));
-            Assert.That(ray.hit_normal.Z, Is.EqualTo(1.0f).Within(0.0001f));
+            Assert.That(ray.hit_normal.Y, Is.EqualTo(-0.707106709f).Within(0.0001f));
+            Assert.That(ray.hit_normal.Z, Is.EqualTo(-0.707106709f).Within(0.0001f));
         }
 
         [Test]

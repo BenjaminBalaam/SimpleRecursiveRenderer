@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <None Remove="arial.ttf" />
+    <None Remove="ProggySquare.ttf" />
+    <None Remove="ProggyVector.ttf" />
     <None Remove="shader.compute" />
     <None Remove="shader.frag" />
     <None Remove="shader.vert" />
@@ -21,6 +23,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="ProggySquare.ttf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="ProggyVector.ttf">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="shader.frag">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

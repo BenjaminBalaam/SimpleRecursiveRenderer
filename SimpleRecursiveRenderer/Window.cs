@@ -1,0 +1,171 @@
+﻿using OpenTK.Mathematics;
+using OpenTK.Windowing.Common;
+using OpenTK.Windowing.Desktop;
+using OpenTK.Windowing.GraphicsLibraryFramework;
+using SimpleRecursiveRenderer.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SimpleRecursiveRenderer
+{
+    public class Window : GameWindow
+    {
+        Menu menu;
+        Preview preview;
+
+        WindowMode current_mode;
+
+        public Window(int width, int height, string title) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title }) {}
+
+        protected override void OnLoad()
+        {
+            base.OnLoad();
+
+            //ToPreview();
+
+            menu = new Menu();
+            current_mode = menu;
+
+            menu.window = this;
+            menu.Close = Close;
+            menu.SwapBuffers = SwapBuffers;
+            menu.window_size = ClientSize;
+
+            menu.OnLoad();
+        }
+
+        protected override void OnUpdateFrame(FrameEventArgs e)
+        {
+            base.OnUpdateFrame(e);
+
+            // Is the window unfocused
+            if (!IsFocused)
+            {
+                return;
+            }
+
+            current_mode.OnUpdateFrame(e, MouseState, KeyboardState);
+        }
+
+        protected override void OnRenderFrame(FrameEventArgs e)
+        {
+            base.OnRenderFrame(e);
+
+            // Is the window unfocused
+            if (!IsFocused)
+            {
+                return;
+            }
+
+            current_mode.OnRenderFrame(e);
+        }
+
+        protected override void OnResize(ResizeEventArgs e)
+        {
+            base.OnResize(e);
+
+            current_mode.window_size = ClientSize;
+            current_mode.OnResize(e);
+        }
+
+        protected override void OnMouseDown(MouseButtonEventArgs e)
+        {
+            base.OnMouseDown(e);
+
+            current_mode.OnMouseDown(e);
+        }
+
+        protected override void OnMouseUp(MouseButtonEventArgs e)
+        {
+            base.OnMouseUp(e);
+
+            current_mode.OnMouseUp(e);
+        }
+
+        protected override void OnKeyDown(KeyboardKeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+
+            current_mode.OnKeyDown(e);
+        }
+
+        protected override void OnUnload()
+        {
+            base.OnUnload();
+
+            current_mode.OnUnload();
+        }
+
+        public void ToPreview()
+        {
+            World world = CreateNewWorld();
+
+            preview = new Preview(world);
+            current_mode = preview;
+
+            preview.window = this;
+            preview.Close = Close;
+            preview.SwapBuffers = SwapBuffers;
+            preview.window_size = ClientSize;
+
+            preview.OnLoad();
+        }
+
+        World CreateNewWorld()
+        {
+            return new World(new Color4(0.2f, 0.2f, 0.2f, 1.0f), new Models.Object[] {
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(0.0f, 0.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(1.0f, 1.0f, 1.0f, 1.0f),
+                        "Cube"
+                )
+            }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f));
+        }
+
+        World CreateSampleWorld()
+        {
+            return new World(new Color4(0.0f, 0.0f, 0.0f, 1.0f), new Models.Object[] {
+                new Models.Object(
+                        Mesh.Floor(),
+                        new Vector3(0.0f, -1.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(1.0f, 1.0f, 1.0f, 1.0f),
+                        "Floor"
+                ),
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(0.0f, 0.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(1.0f, 0.0f, 0.0f, 1.0f),
+                        "Cube1"
+                ),
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(2.0f, 0.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(0.0f, 1.0f, 0.0f, 1.0f),
+                        "Cube2"
+                ),
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(0.0f, 2.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(0.0f, 0.0f, 1.0f, 1.0f),
+                        "Cube3"
+                ),
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(0.0f, 0.0f, 2.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(1.0f, 1.0f, 0.0f, 1.0f),
+                        "Cube4"
+                )
+            }, new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f));
+        }
+    }
+}

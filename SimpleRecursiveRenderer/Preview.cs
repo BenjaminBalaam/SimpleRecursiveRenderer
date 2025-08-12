@@ -8,7 +8,7 @@ using SimpleRecursiveRenderer.Models;
 
 namespace SimpleRecursiveRenderer
 {
-    public class Preview : GameWindow
+    public class Preview : WindowMode
     {
         // Main objects
         public World world;
@@ -27,13 +27,14 @@ namespace SimpleRecursiveRenderer
         // ImGui flags
         ImGuiWindowFlags windowFlags;
 
+        // Fonts
+        ImFontPtr small_font;
+        ImFontPtr big_font;
+
         // Constants
         const float uiDragSpeed = 0.03f;
         const float scroll_speed = 1.0f;
         const float look_speed = 0.01f;
-
-        // Window Size
-        public Vector2i window_size;
 
         // Currently selected object
         Models.Object selected_object;
@@ -64,18 +65,13 @@ namespace SimpleRecursiveRenderer
         // General global data
         bool mouse_clicked = false;
 
-        public Preview(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
+        public Preview(World world)
         {
             this.world = world;
         }
 
-        protected override void OnLoad()
+        public override void OnLoad()
         {
-            base.OnLoad();
-
-            // Sets the window size
-            window_size = ClientSize;
-
             // Creates the shader object
             shader = new Shader("shader.vert", "shader.frag", "shader.compute");
 
@@ -135,40 +131,40 @@ namespace SimpleRecursiveRenderer
             GuiController = new ImGuiController(window_size.X, window_size.Y);
 
             // Sets ImGui flags and settings
-
-            // Stops the Gui remembering where your windows were automatically
-            ImGui.GetIO().WantSaveIniSettings = false;
-
-            windowFlags = ImGuiWindowFlags.NoTitleBar;
+            windowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings;
             ImGui.GetStyle().WindowRounding = 5.0f;
+
+            ImGui.Begin("Side Menu");
+            ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
+            ImGui.SetWindowSize(new System.Numerics.Vector2(200, 400));
+            ImGui.End();
+
+            // <Fonts>
+            small_font = ImGui.GetIO().Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 15);
+            big_font = ImGui.GetIO().Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 30);
+
+            // Reloads font textures for new fonts
+            GuiController.CreateDeviceResources();
+            // </>
+
             // </>
 
             InitialiseData();
         }
 
-        protected override void OnUpdateFrame(FrameEventArgs e)
+        public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
         {
-            base.OnUpdateFrame(e);
-
-            // Is the window unfocused
-            if (!IsFocused)
-            {
-                return;
-            }
-            
-            ProcessMouseInput();
-            ProcessKeyboardInput();
+            ProcessMouseInput(mouseState);
+            ProcessKeyboardInput(keyboardState);
 
             // Updates the ImGui IO state
-            GuiController.Update(this, (float)e.Time);
+            GuiController.Update(window, (float)e.Time);
 
             ProcessGuiInput();
         }
 
-        protected override void OnRenderFrame(FrameEventArgs e)
+        public override void OnRenderFrame(FrameEventArgs e)
         {
-            base.OnRenderFrame(e);
-
             // Updates the vertices and faces raw data
             CreateRawData();
 
@@ -224,20 +220,17 @@ namespace SimpleRecursiveRenderer
             SwapBuffers();
         }
 
-        protected override void OnResize(ResizeEventArgs e)
+        public override void OnResize(ResizeEventArgs e)
         {
-            base.OnResize(e);
-
-            // Updates the window size information
-            window_size = ClientSize;
+            Console.WriteLine(e.Width + " " + e.Height);
 
             // Sets the size of the OpenGL viewport
             GL.Viewport(0, 0, e.Width, e.Height);
 
-            GuiController.WindowResized(ClientSize.X, ClientSize.Y);
+            GuiController.WindowResized(window_size.X, window_size.Y);
         }
 
-        protected override void OnMouseDown(MouseButtonEventArgs e)
+        public override void OnMouseDown(MouseButtonEventArgs e)
         {
             // Make sure clicks do not persist through the Gui
             if (ImGui.GetIO().WantCaptureMouse)
@@ -248,20 +241,20 @@ namespace SimpleRecursiveRenderer
             mouse_clicked = true;
         }
 
-        protected override void OnMouseUp(MouseButtonEventArgs e)
+        public override void OnMouseUp(MouseButtonEventArgs e)
         {
             mouse_clicked = false;
         }
 
-        protected override void OnKeyDown(KeyboardKeyEventArgs e)
+        public override void OnKeyDown(KeyboardKeyEventArgs e)
         {
             // Tell ImGui a key has been pressed
             ImGui.GetIO().AddInputCharacter((uint)e.Key);
         }
 
-        protected override void OnUnload()
+        public override void OnUnload()
         {
-            base.OnUnload();
+            GuiController.Dispose();
 
             // The shader must be deleted before the Preview is closed
             shader.Dispose();
@@ -368,29 +361,29 @@ namespace SimpleRecursiveRenderer
             raw_face_data = face_list.ToArray();
         }
 
-        void ProcessMouseInput()
+        void ProcessMouseInput(MouseState mouseState)
         {
-            if (MouseState.ScrollDelta.Y != 0)
+            if (mouseState.ScrollDelta.Y != 0)
             {
                 // If mouse is scrolling, change the orbit distance based on this, then update view position accordingly
-                orbitDistance = Helper.ZeroClamp(orbitDistance + MouseState.ScrollDelta.Y * -scroll_speed);
+                orbitDistance = Helper.ZeroClamp(orbitDistance + mouseState.ScrollDelta.Y * -scroll_speed);
                 viewPos = orbitFocus + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
             }
 
             if (mouse_clicked)
             {
-                if (MouseState.IsButtonDown(MouseButton.Right))
+                if (mouseState.IsButtonDown(MouseButton.Right))
                 {
                     // If right clicked, rotate and move the view based on the vertical and horizontal mouse movement
                     Vector3 axis = Vector3.Cross(Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)), new Vector3(0, 1, 0));
 
-                    viewRot = Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * look_speed) * viewRot;
-                    viewRot = Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed) * viewRot;
+                    viewRot = Quaternion.FromAxisAngle(axis, mouseState.Delta.Y * look_speed) * viewRot;
+                    viewRot = Quaternion.FromAxisAngle(new Vector3(0, 1, 0), mouseState.Delta.X * -look_speed) * viewRot;
 
                     viewPos = orbitFocus + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
                 }
 
-                if (MouseState.IsButtonReleased(MouseButton.Right))
+                if (mouseState.IsButtonReleased(MouseButton.Right))
                 {
                     // If right click is released, update the view position one last time
                     viewPos = orbitFocus + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot));
@@ -402,11 +395,11 @@ namespace SimpleRecursiveRenderer
                     camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
                 }
 
-                if (MouseState.IsButtonPressed(MouseButton.Left))
+                if (mouseState.IsButtonPressed(MouseButton.Left))
                 {
                     // If left clicked, a ray is cast from where they clicked
-                    Ray ray = MouseRayCast(MouseState.Position);
-                    //Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, MouseState.Position);
+                    Ray ray = MouseRayCast(mouseState.Position);
+                    //Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, mouseState.Position);
 
                     // If the ray hit an object make this the selected object and update the gui accordingly
                     if (ray.hit)
@@ -418,9 +411,9 @@ namespace SimpleRecursiveRenderer
             }
         }
 
-        void ProcessKeyboardInput()
+        void ProcessKeyboardInput(KeyboardState keyboardState)
         {
-            KeyboardState input = KeyboardState;
+            KeyboardState input = keyboardState;
 
             // If the user pressed escape, quit the program
             if (input.IsKeyDown(Keys.Escape))
@@ -446,8 +439,7 @@ namespace SimpleRecursiveRenderer
             // Creates the window
             ImGui.Begin("Side Menu", windowFlags);
 
-            ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
-            ImGui.SetWindowSize(new System.Numerics.Vector2(200, 300));
+            ImGui.PushFont(small_font);
 
             // Creates a tab bar where the user can select different tabs
             if (ImGui.BeginTabBar("Main"))
@@ -493,12 +485,15 @@ namespace SimpleRecursiveRenderer
                 }
                 if (ImGui.BeginTabItem("World"))
                 {
-                    ImGui.ColorEdit4("Background Colour", ref bgColour);
+                    ImGui.Text("Background Colour");
+                    ImGui.ColorEdit4("", ref bgColour);
 
                     ImGui.EndTabItem();
                 }
                 ImGui.EndTabBar();
             }
+
+            ImGui.PopFont();
 
             ImGui.End();
 

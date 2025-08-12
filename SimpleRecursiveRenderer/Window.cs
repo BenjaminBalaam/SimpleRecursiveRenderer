@@ -31,6 +31,8 @@ namespace SimpleRecursiveRenderer
 
         Shader shader;
 
+        bool mouse_clicked = false;
+
         SimpleRecursiveRenderer.Models.Object selected_object;
 
         Vector3 objPos = Vector3.Zero;
@@ -157,34 +159,37 @@ namespace SimpleRecursiveRenderer
                 viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
             }
 
-            if (MouseState.IsButtonDown(MouseButton.Right))
+            if (mouse_clicked)
             {
-                Vector3 axis = Vector3.Cross(Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)), new Vector3(0, 1, 0));
-                viewRot = Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * look_speed) * viewRot;
-
-                viewRot = Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed) * viewRot;
-
-                viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
-            }
-
-            if (MouseState.IsButtonReleased(MouseButton.Right))
-            {
-                viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot));
-            }
-
-            if ((Helper.DegreesToRadians(camEuler) / (2 * float.Pi)).Normalized() * 2 * float.Pi != world.camera.rotation.ToEulerAngles())
-            {
-                camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
-            }
-
-            if (MouseState.IsButtonPressed(MouseButton.Left))
-            {
-                Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, MouseState.Position);
-
-                if (ray.hit)
+                if (MouseState.IsButtonDown(MouseButton.Right))
                 {
-                    selected_object = ray.hit_obj;
-                    ReassignUI();
+                    Vector3 axis = Vector3.Cross(Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)), new Vector3(0, 1, 0));
+                    viewRot = Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * look_speed) * viewRot;
+
+                    viewRot = Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed) * viewRot;
+
+                    viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
+                }
+
+                if (MouseState.IsButtonReleased(MouseButton.Right))
+                {
+                    viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot));
+                }
+
+                if ((Helper.DegreesToRadians(camEuler) / (2 * float.Pi)).Normalized() * 2 * float.Pi != world.camera.rotation.ToEulerAngles())
+                {
+                    camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
+                }
+
+                if (MouseState.IsButtonPressed(MouseButton.Left))
+                {
+                    Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, MouseState.Position);
+
+                    if (ray.hit)
+                    {
+                        selected_object = ray.hit_obj;
+                        ReassignUI();
+                    }
                 }
             }
         }
@@ -296,6 +301,21 @@ namespace SimpleRecursiveRenderer
         protected override void OnKeyDown(KeyboardKeyEventArgs e)
         {
             ImGui.GetIO().AddInputCharacter((uint)e.Key);
+        }
+
+        protected override void OnMouseDown(MouseButtonEventArgs e)
+        {
+            if (ImGui.GetIO().WantCaptureMouse)
+            {
+                return;
+            }
+
+            mouse_clicked = true;
+        }
+
+        protected override void OnMouseUp(MouseButtonEventArgs e)
+        {
+            mouse_clicked = false;
         }
 
         void ReassignUI()

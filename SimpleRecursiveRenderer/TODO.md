@@ -3,4 +3,3 @@
 ### Bugs
 
 ### Needed Features
-- [ ] Add Shade Smooth

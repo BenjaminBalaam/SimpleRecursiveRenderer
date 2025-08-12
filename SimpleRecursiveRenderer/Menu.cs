@@ -233,7 +233,7 @@ namespace SimpleRecursiveRenderer
 
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
-                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "open", ".srr");
+                FileBrowser browser = FileBrowser.GetFilePicker(this, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "open", ".srr");
 
                 if (browser.Draw())
                 {

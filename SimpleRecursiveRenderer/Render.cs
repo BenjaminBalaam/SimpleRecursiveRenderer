@@ -353,7 +353,7 @@ namespace SimpleRecursiveRenderer
 
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 531));
 
-                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "save_image", ".png|.jpg|.bmp");
+                FileBrowser browser = FileBrowser.GetFilePicker(this, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "save_image", ".png|.jpg|.bmp");
 
                 if (browser.Draw())
                 {

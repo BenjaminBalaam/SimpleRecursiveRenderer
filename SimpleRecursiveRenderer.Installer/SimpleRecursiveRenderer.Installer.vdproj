@@ -50,6 +50,19 @@
             "PrerequisitesLocation" = "2:1"
             "Url" = "8:"
             "ComponentsUrl" = "8:"
+                "Items"
+                {
+                    "{EDC2488A-8267-493A-A98E-7D9C3B36CDF3}:.NETFramework,Version=v4.7.2"
+                    {
+                    "Name" = "8:Microsoft .NET Framework 4.7.2 (x86 and x64)"
+                    "ProductCode" = "8:.NETFramework,Version=v4.7.2"
+                    }
+                    "{EDC2488A-8267-493A-A98E-7D9C3B36CDF3}:Microsoft.NetCore.DesktopRuntime.7.0.x64"
+                    {
+                    "Name" = "8:.NET Desktop Runtime 7.0.14 (x64)"
+                    "ProductCode" = "8:Microsoft.NetCore.DesktopRuntime.7.0.x64"
+                    }
+                }
             }
         }
         "Release"
@@ -196,7 +209,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:SimpleRecursiveRenderer"
         "ProductCode" = "8:{C2B8362F-F514-4185-AD44-CCF83572DE96}"
-        "PackageCode" = "8:{0C7132D9-1ACF-4F8C-A6BE-F2150C20D20C}"
+        "PackageCode" = "8:{7DA66F93-8912-49AA-9123-8D8FAA4D24DA}"
         "UpgradeCode" = "8:{36431DA9-9094-41F5-B9C7-B56E794699D7}"
         "AspNetVersion" = "8:2.0.50727.0"
         "RestartWWWService" = "11:FALSE"

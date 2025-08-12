@@ -1089,7 +1089,7 @@ namespace SimpleRecursiveRenderer
 
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
-                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "save", ".srr");
+                FileBrowser browser = FileBrowser.GetFilePicker(this, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "save", ".srr");
 
                 if (browser.Draw())
                 {
@@ -1138,7 +1138,7 @@ namespace SimpleRecursiveRenderer
 
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
-                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "open", ".obj");
+                FileBrowser browser = FileBrowser.GetFilePicker(this, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "open", ".obj");
 
                 if (browser.Draw())
                 {
@@ -1417,7 +1417,7 @@ namespace SimpleRecursiveRenderer
 
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
-                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "save", ".srr");
+                FileBrowser browser = FileBrowser.GetFilePicker(this, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "save", ".srr");
 
                 if (browser.Draw())
                 {

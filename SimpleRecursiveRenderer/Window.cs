@@ -95,6 +95,14 @@ namespace SimpleRecursiveRenderer
             current_mode.OnKeyDown(e);
         }
 
+        protected override void OnTextInput(TextInputEventArgs e)
+        {
+            base.OnTextInput(e);
+
+            current_mode.OnTextInput(e);
+        }
+
+
         protected override void OnUnload()
         {
             base.OnUnload();

@@ -43,7 +43,6 @@ namespace SimpleRecursiveRenderer
         // Object data
         Vector3 objPos;
         Vector3 objEuler;
-        System.Numerics.Vector4 objColour;
 
         // Camera data
         Vector3 camPos;
@@ -51,7 +50,6 @@ namespace SimpleRecursiveRenderer
         float camFOV;
 
         // World data
-        System.Numerics.Vector4 bgColour;
 
         // Render data
         Vector2i resolution;
@@ -72,6 +70,7 @@ namespace SimpleRecursiveRenderer
         bool mouse_can_scroll;
         bool shifting;
         bool file_browser_open;
+        string material_open;
 
         public Preview(World world)
         {
@@ -268,10 +267,14 @@ namespace SimpleRecursiveRenderer
 
         public override void OnKeyDown(KeyboardKeyEventArgs e)
         {
-            // Tell ImGui a key has been pressed
-            ImGui.GetIO().AddInputCharacter((uint)e.Key);
+
         }
 
+        public override void OnTextInput(TextInputEventArgs e)
+        {
+            // Tell ImGui a key has been pressed
+            ImGui.GetIO().AddInputCharactersUTF8(e.AsString);
+        }
 
         public void InitialiseData()
         {
@@ -282,7 +285,6 @@ namespace SimpleRecursiveRenderer
             // Object data
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
-            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.material.colour);
 
             // Camera data
             camPos = world.camera.position;
@@ -290,7 +292,6 @@ namespace SimpleRecursiveRenderer
             camFOV = world.camera.FOV;
 
             // World data
-            bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgMaterial.colour);
 
             // Render data
             resolution = world.resolution;
@@ -311,6 +312,7 @@ namespace SimpleRecursiveRenderer
             mouse_can_scroll = false;
             shifting = false;
             file_browser_open = false;
+            material_open = "";
         }
 
         void CreateRawData()
@@ -478,12 +480,9 @@ namespace SimpleRecursiveRenderer
         {
             selected_object.position = objPos;
             selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
-            selected_object.material.colour = (Color4)Helper.SystemToOpenTKVector4(objColour);
 
             world.camera.position = camPos;
             world.camera.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(camEuler));
-
-            world.bgMaterial.colour = (Color4)Helper.SystemToOpenTKVector4(bgColour);
 
             world.resolution = resolution;
             world.samples = samples;
@@ -515,8 +514,12 @@ namespace SimpleRecursiveRenderer
                     ImGui.DragFloat("Yaw", ref objEuler.Y, uiDragSpeed);
                     ImGui.DragFloat("Roll", ref objEuler.Z, uiDragSpeed);
 
-                    // ImGui.ColorEdit4("Colour", ref objColour);
                     if (ImGui.Button("Edit Material"))
+                    {
+                        material_open = "object";
+                    }
+
+                    if (material_open == "object")
                     {
                         selected_object.material.MaterialGui(windowFlags, small_font, uiDragSpeed);
                     }
@@ -558,8 +561,15 @@ namespace SimpleRecursiveRenderer
                 }
                 if (ImGui.BeginTabItem("World"))
                 {
-                    ImGui.Text("Background Colour");
-                    ImGui.ColorEdit4("", ref bgColour);
+                    if (ImGui.Button("Edit Material"))
+                    {
+                        material_open = "object";
+                    }
+
+                    if (material_open == "world")
+                    {
+                        world.bgMaterial.MaterialGui(windowFlags, small_font, uiDragSpeed);
+                    }
 
                     ImGui.EndTabItem();
                 }
@@ -597,9 +607,9 @@ namespace SimpleRecursiveRenderer
             {
                 ImGui.Begin("Save Project", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
 
-                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 490));
+                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
-                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "Save", ".srr");
+                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "save", ".srr");
 
                 if (browser.Draw())
                 {
@@ -663,7 +673,6 @@ namespace SimpleRecursiveRenderer
             // Sets Gui inputs for Object to the data for the newly selected object
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
-            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.material.colour);
         }
 
         void FocusOnObject()

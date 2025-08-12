@@ -35,6 +35,8 @@ namespace SimpleRecursiveRenderer.Models
 
         public abstract void OnKeyDown(KeyboardKeyEventArgs e);
 
+        public abstract void OnTextInput(TextInputEventArgs e);
+
         public abstract void Dispose();
     }
 }

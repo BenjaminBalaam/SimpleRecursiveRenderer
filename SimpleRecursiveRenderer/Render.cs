@@ -209,8 +209,13 @@ namespace SimpleRecursiveRenderer
 
         public override void OnKeyDown(KeyboardKeyEventArgs e)
         {
+
+        }
+
+        public override void OnTextInput(TextInputEventArgs e)
+        {
             // Tell ImGui a key has been pressed
-            ImGui.GetIO().AddInputCharacter((uint)e.Key);
+            ImGui.GetIO().AddInputCharactersUTF8(e.AsString);
         }
 
         void DrawGui()

@@ -22,13 +22,15 @@ namespace SimpleRecursiveRenderer
         public List<string> AllowedExtensions;
         public bool OnlyAllowFolders;
 
+        public string type;
+
         public bool result;
-        public string confirm_text;
+        public string file_name;
 
-        public static FileBrowser GetFolderPicker(object o, string startingPath, string confirm_text)
-            => GetFilePicker(o, startingPath, confirm_text, null, true);
+        public static FileBrowser GetFolderPicker(object o, string startingPath, string type)
+            => GetFilePicker(o, startingPath, type, null, true);
 
-        public static FileBrowser GetFilePicker(object o, string startingPath, string confirm_text, string searchFilter = null, bool onlyAllowFolders = false)
+        public static FileBrowser GetFilePicker(object o, string startingPath, string type, string searchFilter = null, bool onlyAllowFolders = false)
         {
             if (File.Exists(startingPath))
             {
@@ -48,7 +50,8 @@ namespace SimpleRecursiveRenderer
                 fp.CurrentFolder = startingPath;
                 fp.OnlyAllowFolders = onlyAllowFolders;
 
-                fp.confirm_text = confirm_text;
+                fp.type = type;
+                fp.file_name = "";
 
                 if (searchFilter != null)
                 {
@@ -120,7 +123,11 @@ namespace SimpleRecursiveRenderer
                             var name = Path.GetFileName(fse);
                             bool isSelected = SelectedFile == fse;
                             if (ImGui.Selectable(name, isSelected, ImGuiSelectableFlags.DontClosePopups))
+                            {
                                 SelectedFile = fse;
+
+                                file_name = name;
+                            }
 
                             if (ImGui.IsMouseDoubleClicked(0))
                             {
@@ -133,6 +140,15 @@ namespace SimpleRecursiveRenderer
             }
             ImGui.EndChildFrame();
 
+            if (type == "save")
+            {
+                ImGui.PushItemWidth(400);
+                if (ImGui.InputText("", ref file_name, 128, ImGuiInputTextFlags.None))
+                {
+                    SelectedFile = Path.Combine(CurrentFolder, file_name);
+                }
+                ImGui.PopItemWidth();
+            }
 
             if (ImGui.Button("Cancel"))
             {
@@ -141,21 +157,31 @@ namespace SimpleRecursiveRenderer
                 return true;
             }
 
-            if (OnlyAllowFolders)
+            string button_name = "";
+
+            if (type == "save")
             {
-                ImGui.SameLine();
-                if (ImGui.Button(confirm_text))
-                {
-                    result = true;
-                    SelectedFile = CurrentFolder;
-                    ImGui.CloseCurrentPopup();
-                }
+                button_name = "Save";
             }
-            else if (SelectedFile != null)
+            else if (type == "open")
+            {
+                button_name = "Open";
+            }
+
+            if (file_name != "")
             {
                 ImGui.SameLine();
-                if (ImGui.Button(confirm_text))
+                if (ImGui.Button(button_name))
                 {
+                    if (SelectedFile.Length < 3)
+                    {
+                        SelectedFile += ".srr";
+                    }
+                    else if (SelectedFile.Substring(SelectedFile.Length - 4, 4).ToLower() != ".srr")
+                    {
+                        SelectedFile += ".srr";
+                    }
+
                     result = true;
                     ImGui.CloseCurrentPopup();
                 }

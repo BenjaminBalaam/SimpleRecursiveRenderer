@@ -3,10 +3,8 @@
 ### Bugs
 
 ### Features
-- [ ] Saving to a new file
-- [ ] Load object from file
 - [ ] Save render to file
-- [ ] Editable material
+- [ ] Load object from file
 
 ### Check and Confirm
 - [ ] Render mode

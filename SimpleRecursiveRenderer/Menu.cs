@@ -112,8 +112,13 @@ namespace SimpleRecursiveRenderer
 
         public override void OnKeyDown(KeyboardKeyEventArgs e)
         {
+            
+        }
+
+        public override void OnTextInput(TextInputEventArgs e)
+        {
             // Tell ImGui a key has been pressed
-            ImGui.GetIO().AddInputCharacter((uint)e.Key);
+            ImGui.GetIO().AddInputCharactersUTF8(e.AsString);
         }
 
         void DrawGui()
@@ -158,7 +163,7 @@ namespace SimpleRecursiveRenderer
                 ImGui.SetWindowPos(new System.Numerics.Vector2(20, 20));
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
-                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "Open", ".srr");
+                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "open", ".srr");
 
                 if (browser.Draw())
                 {

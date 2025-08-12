@@ -14,5 +14,10 @@ namespace SimpleRecursiveRenderer.Models
             this.rotation = rotation;
             this.FOV = FOV;
         }
+
+        public string ToSave()
+        {
+            return position.X + "," + position.Y + "," + position.Z + " " + rotation.X + "," + rotation.Y + "," + rotation.Z + "," + rotation.W + " " + FOV;
+        }
     }
 }

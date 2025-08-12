@@ -19,6 +19,7 @@ namespace SimpleRecursiveRenderer
         RenderShader shader;
         Texture texture;
         Random random;
+        bool threads_close;
 
         // OpenGL Buffers and Arrays
         int VertexBufferObject;
@@ -137,6 +138,8 @@ namespace SimpleRecursiveRenderer
             // </>
 
             // Create and start rendering thread
+            threads_close = false;
+
             Thread render_thread = new Thread(RenderImage);
             render_thread.Start();
 
@@ -195,6 +198,11 @@ namespace SimpleRecursiveRenderer
         }
 
         public override void OnMouseUp(MouseButtonEventArgs e)
+        {
+
+        }
+
+        public override void OnMouseWheel(MouseWheelEventArgs e)
         {
 
         }
@@ -266,6 +274,11 @@ namespace SimpleRecursiveRenderer
                 {
                     for (int x = 0; x < pixels.GetLength(1); x++)
                     {
+                        if (threads_close)
+                        {
+                            return;
+                        }
+
                         if (current_sample == 0)
                         {
                             pixels_internal[(pixels.GetLength(0) - 1) - y, x] = Vector3.Zero;
@@ -377,6 +390,8 @@ namespace SimpleRecursiveRenderer
 
         public override void Dispose()
         {
+            threads_close = true;
+
             // The gui must be deleted before the Menu is closed
             GuiController.Dispose();
         }

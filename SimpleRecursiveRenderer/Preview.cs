@@ -69,6 +69,9 @@ namespace SimpleRecursiveRenderer
 
         // General global data
         bool mouse_clicked;
+        bool mouse_can_scroll;
+        bool shifting;
+        bool file_browser_open;
 
         public Preview(World world)
         {
@@ -249,6 +252,20 @@ namespace SimpleRecursiveRenderer
             mouse_clicked = false;
         }
 
+        public override void OnMouseWheel(MouseWheelEventArgs e)
+        {
+            ImGui.GetIO().AddMouseWheelEvent(e.OffsetX, e.OffsetY);
+
+            if (ImGui.GetIO().WantCaptureMouse)
+            {
+                mouse_can_scroll = false;
+
+                return;
+            }
+
+            mouse_can_scroll = true;
+        }
+
         public override void OnKeyDown(KeyboardKeyEventArgs e)
         {
             // Tell ImGui a key has been pressed
@@ -286,11 +303,14 @@ namespace SimpleRecursiveRenderer
             orbitFocus = selected_object.position;
 
             // Sets the initial preview camera data
-            viewPos = world.camera.position;
-            viewRot = world.camera.rotation;
+            viewPos = world.viewPos;
+            viewRot = world.viewRot;
 
-            // Mouse Clicked
+            // General global data
             mouse_clicked = false;
+            mouse_can_scroll = false;
+            shifting = false;
+            file_browser_open = false;
         }
 
         void CreateRawData()
@@ -367,7 +387,7 @@ namespace SimpleRecursiveRenderer
 
         void ProcessMouseInput(MouseState mouseState)
         {
-            if (mouseState.ScrollDelta.Y != 0)
+            if (mouse_can_scroll && mouseState.ScrollDelta.Y != 0)
             {
                 // If mouse is scrolling, change the orbit distance based on this, then update view position accordingly
                 orbitDistance = Helper.ZeroClamp(orbitDistance + mouseState.ScrollDelta.Y * -scroll_speed);
@@ -378,7 +398,7 @@ namespace SimpleRecursiveRenderer
             {
                 if (mouseState.IsButtonDown(MouseButton.Right))
                 {
-                    // If right clicked, rotate and move the view based on the vertical and horizontal mouse movement
+                    // If right clicked, orbit and move the view based on the vertical and horizontal mouse movement
                     Vector3 axis = Vector3.Cross(Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)), new Vector3(0, 1, 0));
 
                     viewRot = Quaternion.FromAxisAngle(axis, mouseState.Delta.Y * look_speed) * viewRot;
@@ -411,12 +431,47 @@ namespace SimpleRecursiveRenderer
                         ReassignGui();
                     }
                 }
+
+                if (mouseState.IsButtonDown(MouseButton.Middle))
+                {
+                    if (shifting)
+                    {
+                        // If middle clicking and holding shift, Drag the screen
+                        Vector3 x_axis = Helper.RemoveHomogeneity(new Vector4(1, 0, 0, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
+                        Vector3 y_axis = Helper.RemoveHomogeneity(new Vector4(0, 1, 0, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
+
+                        viewPos += x_axis * mouseState.Delta.X * -look_speed + y_axis * mouseState.Delta.Y * look_speed;
+                        orbitFocus += x_axis * mouseState.Delta.X * -look_speed + y_axis * mouseState.Delta.Y * look_speed;
+                    }
+                    else
+                    {
+                        // If middle clicked, rotate the view based on the vertical and horizontal mouse movement
+                        Vector3 axis = Vector3.Cross(Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)), new Vector3(0, 1, 0));
+
+                        viewRot = Quaternion.FromAxisAngle(axis, mouseState.Delta.Y * look_speed) * viewRot;
+                        viewRot = Quaternion.FromAxisAngle(new Vector3(0, 1, 0), mouseState.Delta.X * -look_speed) * viewRot;
+
+                        Vector3 forward = -Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
+
+                        orbitFocus = viewPos + forward * orbitDistance;
+                    }
+                }
             }
+
+            world.viewPos = viewPos;
+            world.viewRot = viewRot;
         }
 
         void ProcessKeyboardInput(KeyboardState keyboardState)
         {
-
+            if (keyboardState.IsKeyDown(Keys.LeftShift) || keyboardState.IsKeyDown(Keys.RightShift))
+            {
+                shifting = true;
+            }
+            else
+            {
+                shifting = false;
+            }
         }
 
         void ProcessGuiInput()
@@ -460,7 +515,11 @@ namespace SimpleRecursiveRenderer
                     ImGui.DragFloat("Yaw", ref objEuler.Y, uiDragSpeed);
                     ImGui.DragFloat("Roll", ref objEuler.Z, uiDragSpeed);
 
-                    ImGui.ColorEdit4("Colour", ref objColour);
+                    // ImGui.ColorEdit4("Colour", ref objColour);
+                    if (ImGui.Button("Edit Material"))
+                    {
+                        selected_object.material.MaterialGui(windowFlags, small_font, uiDragSpeed);
+                    }
 
                     if (ImGui.Button("Focus Object"))
                     {
@@ -531,7 +590,30 @@ namespace SimpleRecursiveRenderer
 
             if (ImGui.Button("Save to file"))
             {
-                Console.WriteLine("TODO: Save to file");
+                file_browser_open = true;
+            }
+
+            if (file_browser_open)
+            {
+                ImGui.Begin("Save Project", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+
+                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 490));
+
+                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "Save", ".srr");
+
+                if (browser.Draw())
+                {
+                    if (browser.result)
+                    {
+                        SaveProject(browser.SelectedFile);
+
+                        FileBrowser.RemoveFilePicker(browser);
+                    }
+
+                    file_browser_open = false;
+                }
+
+                ImGui.End();
             }
 
             // Sets the position to start drawing
@@ -590,6 +672,16 @@ namespace SimpleRecursiveRenderer
             orbitFocus = selected_object.position;
 
             viewPos = orbitFocus + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
+        }
+
+        void SaveProject(string path)
+        {
+            using (StreamWriter file = new StreamWriter(path))
+            {
+                string text = world.ToSave();
+
+                file.Write(text);
+            }
         }
 
         public override void Dispose()

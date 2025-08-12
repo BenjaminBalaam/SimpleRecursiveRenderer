@@ -14,6 +14,29 @@ namespace SimpleRecursiveRenderer.Models
             this.triangles = triangles;
         }
 
+        public string ToSave()
+        {
+            string vertices_str = "";
+
+            foreach (Vector3 vertex in vertices)
+            {
+                vertices_str += "[" + vertex.X + "," + vertex.Y + "," + vertex.Z + "] ";
+            }
+
+            vertices_str = vertices_str.Remove(vertices_str.Length - 1, 1);
+
+            string triangles_str = "";
+
+            foreach (Triangle triangle in triangles)
+            {
+                triangles_str += "[" + triangle.v1 + "," + triangle.v2 + "," + triangle.v3 + "] ";
+            }
+
+            triangles_str = triangles_str.Remove(triangles_str.Length - 1, 1);
+
+            return vertices_str + "," + triangles_str;
+        }
+
         public static Mesh DefaultCube()
         {
             // Cube with side length 2
@@ -76,6 +99,25 @@ namespace SimpleRecursiveRenderer.Models
                     new Vector3(-2.0f, 0f,  2.0f),
                     new Vector3( 2.0f, 0f, -2.0f),
                     new Vector3( 2.0f, 0f,  2.0f),
+                },
+                new Triangle[]
+                {
+                    new Triangle(0, 1, 2),
+                    new Triangle(1, 2, 3),
+                }
+            );
+        }
+
+        public static Mesh SmallPlane()
+        {
+            // Plane with side length 1
+            return new Mesh(
+                new Vector3[]
+                {
+                    new Vector3(-0.5f, 0f, -0.5f),
+                    new Vector3(-0.5f, 0f,  0.5f),
+                    new Vector3( 0.5f, 0f, -0.5f),
+                    new Vector3( 0.5f, 0f,  0.5f),
                 },
                 new Triangle[]
                 {

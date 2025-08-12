@@ -86,6 +86,11 @@ namespace SimpleRecursiveRenderer
             
         }
 
+        public override void OnMouseWheel(MouseWheelEventArgs e)
+        {
+            
+        }
+
         public override void OnKeyDown(KeyboardKeyEventArgs e)
         {
             // Tell ImGui a key has been pressed

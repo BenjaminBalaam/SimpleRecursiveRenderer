@@ -31,6 +31,8 @@ namespace SimpleRecursiveRenderer.Models
 
         public abstract void OnMouseUp(MouseButtonEventArgs e);
 
+        public abstract void OnMouseWheel(MouseWheelEventArgs e);
+
         public abstract void OnKeyDown(KeyboardKeyEventArgs e);
 
         public abstract void Dispose();

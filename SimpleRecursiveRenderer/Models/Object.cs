@@ -1,5 +1,4 @@
 ﻿using OpenTK.Mathematics;
-using System.Xml.Serialization;
 
 namespace SimpleRecursiveRenderer.Models
 {
@@ -18,6 +17,12 @@ namespace SimpleRecursiveRenderer.Models
             this.rotation = rotation;
             this.material = material;
             this.name = name;
+        }
+
+        public string ToSave()
+        {
+            return "(" + mesh.ToSave() + ") " + position.X + "," + position.Y + "," + position.Z + " " + rotation.X + "," + rotation.Y + "," + rotation.Z + "," + rotation.W + "("
+                 + material.ToSave() + ") " + name;
         }
     }
 }

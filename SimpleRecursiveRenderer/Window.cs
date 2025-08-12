@@ -81,6 +81,13 @@ namespace SimpleRecursiveRenderer
             current_mode.OnMouseUp(e);
         }
 
+        protected override void OnMouseWheel(MouseWheelEventArgs e)
+        {
+            base.OnMouseWheel(e);
+
+            current_mode.OnMouseWheel(e);
+        }
+
         protected override void OnKeyDown(KeyboardKeyEventArgs e)
         {
             base.OnKeyDown(e);
@@ -238,11 +245,18 @@ namespace SimpleRecursiveRenderer
         World CreateSampleWorld3()
         {
             return new World(new Models.Object[] {
+
                 new Models.Object(
+                    Mesh.SmallPlane(),
+                    new Vector3(1.9f, 0.0f, 0.0f),
+                    Quaternion.FromEulerAngles(float.Pi/2, 0, float.Pi/2),
+                    new Material(Color4.White, 0, Color4.Black, 0, Color4.White, 5),
+                    "LightSource"
+                ),                new Models.Object(
                     Mesh.Plane(),
                     new Vector3(2.0f, 0.0f, 0.0f),
                     Quaternion.FromEulerAngles(float.Pi/2, 0, float.Pi/2),
-                    new Material(Color4.White, 0, Color4.Black, 0, Color4.White, 1),
+                    Material.Diffuse(Color4.White),
                     "Wall1"
                 ),
                 new Models.Object(
@@ -265,6 +279,20 @@ namespace SimpleRecursiveRenderer
                     Quaternion.FromEulerAngles(float.Pi/2, 0, 0),
                     Material.Diffuse(Color4.White),
                     "Wall4"
+                ),
+                new Models.Object(
+                    Mesh.Plane(),
+                    new Vector3(0.0f, -2.0f, 0.0f),
+                    Quaternion.FromEulerAngles(0, 0, 0),
+                    Material.Diffuse(Color4.White),
+                    "Wall5"
+                ),
+                new Models.Object(
+                    Mesh.Plane(),
+                    new Vector3(0.0f, 2.0f, 0.0f),
+                    Quaternion.FromEulerAngles(0, 0, 0),
+                    Material.Diffuse(Color4.White),
+                    "Wall6"
                 ),
             }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
             new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);

@@ -7,6 +7,7 @@ using ImGuiNET;
 using System.Drawing;
 using System.ComponentModel;
 using System.Text.Json.Serialization.Metadata;
+using System.Reflection;
 
 namespace SimpleRecursiveRenderer
 {
@@ -129,6 +130,8 @@ namespace SimpleRecursiveRenderer
             ImGuiIOPtr io = ImGui.GetIO();
 
             // Sets ImGui flags and settings
+            io.ConfigFlags = ImGuiConfigFlags.NavEnableKeyboard;
+
             windowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings;
             ImGui.GetStyle().WindowRounding = 5.0f;
 
@@ -182,6 +185,8 @@ namespace SimpleRecursiveRenderer
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
         {
+            ProcessKeyboardInput(keyboardState);
+
             // Updates the ImGui IO state
             GuiController.Update(window, (float)e.Time);
         }
@@ -277,7 +282,44 @@ namespace SimpleRecursiveRenderer
             }
         }
 
-        void DrawGui()
+        void ProcessKeyboardInput(KeyboardState keyboardState)
+        {
+            if (!file_browser_open && keyboardState.IsKeyDown(Keys.S) && (keyboardState.IsKeyDown(Keys.LeftControl) || keyboardState.IsKeyDown(Keys.RightControl)))
+            {
+                file_browser_open = true;
+            }
+
+            if (keyboardState.IsKeyPressed(Keys.Escape))
+            {
+                if (window.close_confirm_open)
+                {
+                    window.close_confirm_open = false;
+
+                    window.close_once = false;
+
+                    rendering_paused = false;
+                }
+                else if (file_browser_open)
+                {
+                    file_browser_open = false;
+                }
+                else
+                {
+                    if (CheckBeforeExit())
+                    {
+                        // Close the mode
+                        Dispose();
+
+                        // Move to preview
+                        window.ToPreview(world);
+
+                        return;
+                    }
+                }
+            }
+        }
+
+            void DrawGui()
         {
             // Creates the window
             ImGui.Begin("Render Menu", windowFlags);

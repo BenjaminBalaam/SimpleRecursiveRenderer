@@ -48,6 +48,8 @@ namespace SimpleRecursiveRenderer
             ImGuiIOPtr io = ImGui.GetIO();
 
             // Sets ImGui flags and settings
+            io.ConfigFlags = ImGuiConfigFlags.NavEnableKeyboard;
+
             windowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings;
             ImGui.GetStyle().WindowRounding = 0.0f;
 
@@ -341,7 +343,7 @@ namespace SimpleRecursiveRenderer
 
             // Sets the position to start drawing
             ImGui.SetCursorPosX((window_size.X - (size_x)) / 2);
-            ImGui.SetCursorPosY((window_size.Y - (size_y + ImGui.GetStyle().ItemSpacing.Y * 2) * (1 + 2*line)) / 2);
+            ImGui.SetCursorPosY((window_size.Y - (size_y + ImGui.GetStyle().ItemSpacing.Y * 2) * (2 + 2*line)) / 2);
 
             return ImGui.Button(name, new System.Numerics.Vector2(size_x, size_y));
         }

@@ -114,6 +114,11 @@ namespace SimpleRecursiveRenderer
             }
         }
 
+        public static float SignedLength(Vector2 v)
+        {
+            return v.Length * Math.Sign(v.X + v.Y);
+        }
+
         public static float GetColourMagnitude(Color4 colour)
         {
             return (float)Math.Sqrt(Math.Pow(colour.R, 2) + Math.Pow(colour.G, 2) + Math.Pow(colour.B, 2));

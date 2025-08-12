@@ -2,10 +2,10 @@
 
 ### Bugs
 - [ ] Fix noise in render
+- [ ] Stop lag in close confirm window
+- [ ] Stop crashing on deselecting window
 
 ### Needed Features
-- [ ] Reduced settings mode
-- [ ] Keyboard shortcuts
 - [ ] Add OpenImageDenoise
 
 ### Possible Features

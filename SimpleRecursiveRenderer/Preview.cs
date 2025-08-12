@@ -9,6 +9,7 @@ using System.ComponentModel;
 using System.Reflection;
 using System.Text;
 using System.ComponentModel.Design;
+using System.Collections.Specialized;
 
 namespace SimpleRecursiveRenderer
 {
@@ -39,6 +40,7 @@ namespace SimpleRecursiveRenderer
         const float uiDragSpeed = 0.03f;
         const float scroll_speed = 1.0f;
         const float look_speed = 0.01f;
+        const float keyboard_move_speed = 0.005f;
 
         // Currently selected object
         Models.Object selected_object;
@@ -71,6 +73,14 @@ namespace SimpleRecursiveRenderer
         // Preview camera data
         Vector3 viewPos;
         Quaternion viewRot;
+
+        // Keyboard Shortcut Data
+        string moving;
+        string rotating;
+        string scaling;
+        Vector2 mouse_origin;
+        Vector2 current_mouse_pos;
+        Models.Object old_object;
 
         // Latest Save File
         string latest_save_file;
@@ -153,6 +163,8 @@ namespace SimpleRecursiveRenderer
             GuiController = new ImGuiController(window_size.X, window_size.Y);
 
             // Sets ImGui flags and settings
+            ImGui.GetIO().ConfigFlags = ImGuiConfigFlags.NavEnableKeyboard;
+
             windowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings;
             ImGui.GetStyle().WindowRounding = 5.0f;
 
@@ -361,6 +373,13 @@ namespace SimpleRecursiveRenderer
             viewPos = world.viewPos;
             viewRot = world.viewRot;
 
+            // Sets the keyboard shortcut data
+            moving = "";
+            rotating = "";
+            scaling = "";
+            mouse_origin = Vector2.Zero;
+            current_mouse_pos = Vector2.Zero;
+
             // General global data
             mouse_clicked = false;
             mouse_can_scroll = false;
@@ -446,6 +465,111 @@ namespace SimpleRecursiveRenderer
 
         void ProcessMouseInput(MouseState mouseState)
         {
+            current_mouse_pos = mouseState.Position;
+
+            if (moving != "")
+            {
+                if (moving == "X")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.position.X = old_object.position.X + distance * keyboard_move_speed;
+
+                    ReassignGui();
+                }
+                else if (moving == "Y")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.position.Y = old_object.position.Y - distance * keyboard_move_speed;
+
+                    ReassignGui();
+                }
+                else if (moving == "Z")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.position.Z = old_object.position.Z + distance * keyboard_move_speed;
+
+                    ReassignGui();
+                }
+
+                if (mouse_clicked)
+                {
+                    moving = "";
+                }
+
+                return;
+            }
+            else if (rotating != "")
+            {
+                if (rotating == "X")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.rotation = old_object.rotation + Quaternion.FromEulerAngles(distance * keyboard_move_speed, 0, 0);
+
+                    ReassignGui();
+                }
+                else if (rotating == "Y")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.rotation = old_object.rotation + Quaternion.FromEulerAngles(0, distance * keyboard_move_speed, 0);
+
+                    ReassignGui();
+                }
+                else if (rotating == "Z")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.rotation = old_object.rotation + Quaternion.FromEulerAngles(0, 0, distance * keyboard_move_speed);
+
+                    ReassignGui();
+                }
+
+                if (mouse_clicked)
+                {
+                    rotating = "";
+                }
+
+                return;
+            }
+            else if (scaling != "")
+            {
+                if (scaling == "X")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.scale.X = old_object.scale.X + distance * keyboard_move_speed;
+
+                    ReassignGui();
+                }
+                else if (scaling == "Y")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.scale.Y = old_object.scale.Y + distance * keyboard_move_speed;
+
+                    ReassignGui();
+                }
+                else if (scaling == "Z")
+                {
+                    float distance = Helper.SignedLength(current_mouse_pos - mouse_origin);
+
+                    selected_object.scale.Z = old_object.scale.Z + distance * keyboard_move_speed;
+
+                    ReassignGui();
+                }
+
+                if (mouse_clicked)
+                {
+                    scaling = "";
+                }
+
+                return;
+            }
+
             if (mouse_can_scroll && mouseState.ScrollDelta.Y != 0)
             {
                 // If mouse is scrolling, change the orbit distance based on this, then update view position accordingly
@@ -530,6 +654,149 @@ namespace SimpleRecursiveRenderer
             else
             {
                 shifting = false;
+            }
+
+            if (!file_browser_open && keyboardState.IsKeyDown(Keys.S) && (keyboardState.IsKeyDown(Keys.LeftControl) || keyboardState.IsKeyDown(Keys.RightControl)))
+            {
+                file_browser_open = true;
+            }
+
+            if (!obj_browser_open && keyboardState.IsKeyDown(Keys.O) && (keyboardState.IsKeyDown(Keys.LeftControl) || keyboardState.IsKeyDown(Keys.RightControl)))
+            {
+                obj_browser_open = true;
+            }
+
+            if (keyboardState.IsKeyPressed(Keys.Escape))
+            {
+                if (moving != "" || rotating != "" || scaling != "")
+                {
+                    moving = "";
+                    rotating = "";
+                    scaling = "";
+
+                    world.objects[Array.IndexOf(world.objects, selected_object)] = old_object;
+                    selected_object = old_object;
+
+                    ReassignGui();
+                }
+                else if (window.close_confirm_open)
+                {
+                    window.close_confirm_open = false;
+
+                    window.close_once = false;
+                }
+                else if (file_browser_open)
+                {
+                    file_browser_open = false;
+                }
+                else if (obj_browser_open)
+                {
+                    obj_browser_open = false;
+                }
+                else if (add_object_open)
+                {
+                    add_object_open = false;
+                }
+                else if (material_open != "")
+                {
+                    material_open = "";
+                }
+                else
+                {
+                    if (CheckBeforeExit())
+                    {
+                        // Close the mode
+                        Dispose();
+
+                        // Move to the menu
+                        window.ToMainMenu();
+
+                        return;
+                    }
+                }
+            }
+
+            if (!(window.close_confirm_open || file_browser_open || obj_browser_open || add_object_open || (material_open != "")))
+            {
+                if (keyboardState.IsKeyPressed(Keys.M) && rotating == "" && scaling == "")
+                {
+                    if (moving == "")
+                    {
+                        moving = ".";
+
+                        old_object = selected_object.Clone();
+                    }
+
+                    mouse_origin = current_mouse_pos;
+                }
+                else if (keyboardState.IsKeyPressed(Keys.R) && moving == "" && scaling == "")
+                {
+                    if (rotating == "")
+                    {
+                        rotating = ".";
+
+                        old_object = selected_object.Clone();
+                    }
+
+                    mouse_origin = current_mouse_pos;
+                }
+                else if (keyboardState.IsKeyPressed(Keys.S) && moving == "" && rotating == "")
+                {
+                    if (scaling == "")
+                    {
+                        scaling = ".";
+
+                        old_object = selected_object.Clone();
+                    }
+
+                    mouse_origin = current_mouse_pos;
+                }
+
+                if (keyboardState.IsKeyPressed(Keys.X))
+                {
+                    if (moving != "")
+                    {
+                        moving = "X";
+                    }
+                    else if (rotating != "")
+                    {
+                        rotating = "X";
+                    }
+                    else if (scaling != "")
+                    {
+                        scaling = "X";
+                    }
+                }
+                else if (keyboardState.IsKeyPressed(Keys.Y))
+                {
+                    if (moving != "")
+                    {
+                        moving = "Y";
+                    }
+                    else if (rotating != "")
+                    {
+                        rotating = "Y";
+                    }
+                    else if (scaling != "")
+                    {
+                        scaling = "Y";
+                    }
+                }
+                else if (keyboardState.IsKeyPressed(Keys.Z))
+                {
+                    if (moving != "")
+                    {
+                        moving = "Z";
+                    }
+                    else if (rotating != "")
+                    {
+                        rotating = "Z";
+                    }
+                    else if (scaling != "")
+                    {
+                        scaling = "Z";
+                    }
+                }
             }
         }
 

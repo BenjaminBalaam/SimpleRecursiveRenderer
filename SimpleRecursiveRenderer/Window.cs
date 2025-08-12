@@ -20,7 +20,7 @@ namespace SimpleRecursiveRenderer
 
         public bool close_confirm_open;
 
-        bool close_once;
+        public bool close_once;
 
         public Window(int width, int height, string title) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title }) { }
 

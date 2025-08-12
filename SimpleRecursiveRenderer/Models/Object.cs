@@ -108,11 +108,6 @@ namespace SimpleRecursiveRenderer.Models
 
             Models.Object obj = new Models.Object(new Mesh(verts_list.ToArray(), tris_list.ToArray()), Vector3.Zero, Quaternion.Identity, Material.Diffuse(Color4.White), name);
 
-            foreach (Triangle tri in obj.mesh.triangles)
-            {
-                Console.WriteLine(tri.v1 + " " + tri.v2 + " " + tri.v3);
-            }
-
             return obj;
         }
 

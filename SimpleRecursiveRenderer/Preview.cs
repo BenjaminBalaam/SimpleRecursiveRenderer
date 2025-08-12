@@ -572,6 +572,8 @@ namespace SimpleRecursiveRenderer
                         world.RemoveObject(selected_object);
 
                         selected_object = world.objects[0];
+
+                        ReassignGui();
                     }
 
                     ImGui.EndTabItem();
@@ -610,7 +612,7 @@ namespace SimpleRecursiveRenderer
 
                     if (ImGui.Button("Edit Material"))
                     {
-                        material_open = "object";
+                        material_open = "world";
                     }
 
                     if (material_open == "world")

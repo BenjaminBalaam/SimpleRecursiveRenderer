@@ -6,6 +6,7 @@ using SimpleRecursiveRenderer.Models;
 using ImGuiNET;
 using System.Drawing;
 using System.ComponentModel;
+using System.Text.Json.Serialization.Metadata;
 
 namespace SimpleRecursiveRenderer
 {
@@ -38,6 +39,8 @@ namespace SimpleRecursiveRenderer
         Color4[,] pixels;
         Vector3[,] pixels_internal;
         Color4[,] pixels_to_file;
+        int next_pixel_index;
+        int[] pixels_left;
 
         // Samples
         int current_sample;
@@ -49,6 +52,7 @@ namespace SimpleRecursiveRenderer
         bool close_after;
         bool closing_program;
         bool saved;
+        object render_lock = new object();
 
         public Render(World world)
         {
@@ -145,14 +149,13 @@ namespace SimpleRecursiveRenderer
 
             // </>
 
-            // Create and start rendering thread
-            threads_close = false;
-
-            Thread render_thread = new Thread(RenderImage);
-            render_thread.Start();
-
             // Load texture from pixel array
             texture = Texture.LoadFromPixelArray();
+
+            // Pixels
+            next_pixel_index = 0;
+            pixels_left = new int[world.samples];
+            Array.Fill(pixels_left, world.resolution.X * world.resolution.Y);
 
             // Samples
             current_sample = 0;
@@ -161,6 +164,20 @@ namespace SimpleRecursiveRenderer
             mouse_can_scroll = false;
             file_browser_open = false;
             closing_program = false;
+
+            // Create and start rendering thread
+            threads_close = false;
+
+            //Thread render_thread = new Thread(RenderImage);
+            //render_thread.Start();
+
+            Thread[] threads = new Thread[Environment.ProcessorCount];
+            for (int i = 0; i < threads.Length; i++)
+            {
+                threads[i] = new Thread(RenderingWorker);
+
+                threads[i].Start();
+            }
         }
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
@@ -377,39 +394,88 @@ namespace SimpleRecursiveRenderer
             ImGuiController.CheckGLError("End of frame");
         }
 
-        void RenderImage()
+        //void RenderImage()
+        //{
+        //    for (; current_sample < world.samples; current_sample++)
+        //    {
+        //        for (int y = 0; y < pixels.GetLength(0); y++)
+        //        {
+        //            for (int x = 0; x < pixels.GetLength(1); x++)
+        //            {
+        //                if (threads_close)
+        //                {
+        //                    return;
+        //                }
+
+        //                if (current_sample == 0)
+        //                {
+        //                    pixels_internal[(pixels.GetLength(0) - 1) - y, x] = Vector3.Zero;
+        //                }
+
+        //                pixels[(pixels.GetLength(0) - 1) - y, x] = Color4.White;
+
+        //                Vector3 pixel_vector = Ray.CalculatePixelVector(world.resolution, world.camera.FOV, new Vector2(x, y));
+
+        //                Vector3 direction = (pixel_vector * Matrix3.CreateFromQuaternion(world.camera.rotation)).Normalized();
+
+        //                Ray ray = new Ray(world.camera.position, direction);
+
+        //                pixels_internal[(pixels.GetLength(0) - 1) - y, x] += Trace(ray);
+
+        //                pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample+1));
+        //            }
+        //        }
+
+        //        pixels_to_file = pixels;
+        //    }
+        //}
+
+        void RenderingWorker()
         {
-            for (; current_sample < world.samples; current_sample++)
+            while (!threads_close)
             {
-                for (int y = 0; y < pixels.GetLength(0); y++)
+                int x;
+                int y;
+                Ray ray;
+
+                lock (render_lock)
                 {
-                    for (int x = 0; x < pixels.GetLength(1); x++)
+                    x = next_pixel_index % world.resolution.X;
+                    y = next_pixel_index / world.resolution.X;
+
+                    next_pixel_index = (next_pixel_index + 1) % (world.resolution.X * world.resolution.Y);
+
+                    if (current_sample == 0)
                     {
-                        if (threads_close)
-                        {
-                            return;
-                        }
-
-                        if (current_sample == 0)
-                        {
-                            pixels_internal[(pixels.GetLength(0) - 1) - y, x] = Vector3.Zero;
-                        }
-
-                        pixels[(pixels.GetLength(0) - 1) - y, x] = Color4.White;
-
-                        Vector3 pixel_vector = Ray.CalculatePixelVector(world.resolution, world.camera.FOV, new Vector2(x, y));
-
-                        Vector3 direction = (pixel_vector * Matrix3.CreateFromQuaternion(world.camera.rotation)).Normalized();
-
-                        Ray ray = new Ray(world.camera.position, direction);
-
-                        pixels_internal[(pixels.GetLength(0) - 1) - y, x] += Trace(ray);
-
-                        pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample+1));
+                        pixels_internal[(pixels.GetLength(0) - 1) - y, x] = Vector3.Zero;
                     }
+
+                    pixels[(pixels.GetLength(0) - 1) - y, x] = Color4.White;
+
+                    Vector3 pixel_vector = Ray.CalculatePixelVector(world.resolution, world.camera.FOV, new Vector2(x, y));
+
+                    Vector3 direction = (pixel_vector * Matrix3.CreateFromQuaternion(world.camera.rotation)).Normalized();
+
+                    ray = new Ray(world.camera.position, direction);
                 }
 
-                pixels_to_file = pixels;
+                Vector3 new_colour = Trace(ray);
+
+                lock (render_lock)
+                {
+                    pixels_internal[(pixels.GetLength(0) - 1) - y, x] += new_colour;
+
+                    pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample + 1));
+
+                    pixels_left[current_sample]--;
+
+                    if (pixels_left[current_sample] <= 0)
+                    {
+                        current_sample++;
+
+                        pixels_to_file = pixels;
+                    }
+                }
             }
         }
 

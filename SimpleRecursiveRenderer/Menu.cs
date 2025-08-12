@@ -41,6 +41,10 @@ namespace SimpleRecursiveRenderer
             windowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings;
             ImGui.GetStyle().WindowRounding = 0.0f;
 
+            ImGui.Begin("Load Project", ImGuiWindowFlags.NoSavedSettings);
+            ImGui.SetWindowPos(new System.Numerics.Vector2(20, 20));
+            ImGui.End();
+
             // <Fonts>
             tiny_font = io.Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 15);
             small_font = io.Fonts.AddFontFromFileTTF(@"Forque.ttf", 50);
@@ -166,7 +170,6 @@ namespace SimpleRecursiveRenderer
 
                 ImGui.Begin("Load Project", ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
 
-                ImGui.SetWindowPos(new System.Numerics.Vector2(20, 20));
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
                 FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "open", ".srr");

@@ -221,6 +221,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.DefaultCube(),
                     new Vector3(0.0f, 0.0f, 0.0f),
                     new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Cube"
                 )
@@ -241,6 +242,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Floor(),
                     new Vector3(0.0f, -1.0f, 0.0f),
                     new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Floor"
                 ),
@@ -248,6 +250,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.DefaultCube(),
                     new Vector3(0.0f, 0.0f, 0.0f),
                     new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.Red),
                     "Cube1"
                 ),
@@ -255,6 +258,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.DefaultCube(),
                     new Vector3(2.0f, 0.0f, 0.0f),
                     new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.Green),
                     "Cube2"
                 ),
@@ -262,6 +266,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.DefaultCube(),
                     new Vector3(0.0f, 2.0f, 0.0f),
                     new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.Blue),
                     "Cube3"
                 ),
@@ -269,6 +274,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.DefaultCube(),
                     new Vector3(0.0f, 0.0f, 2.0f),
                     new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.Yellow),
                     "Cube4"
                 )
@@ -283,6 +289,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Floor(),
                     new Vector3(0.0f, -1.0f, 0.0f),
                     new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     new Material(Color4.White, 0.5f, Color4.White, 1, Color4.Black, 0),
                     "Floor"
                 ),
@@ -290,6 +297,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Plane(),
                     new Vector3(0.0f, 1.0f, 0.0f),
                     Quaternion.FromEulerAngles(float.Pi/2, 0, 0),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     new Material(Color4.White, 0, Color4.Black, 0, Color4.White, 10),
                     "LightSource"
                 )
@@ -305,12 +313,15 @@ namespace SimpleRecursiveRenderer
                     Mesh.SmallPlane(),
                     new Vector3(1.9f, 0.0f, 0.0f),
                     Quaternion.FromEulerAngles(float.Pi/2, 0, float.Pi/2),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     new Material(Color4.White, 0, Color4.Black, 0, Color4.White, 5),
                     "LightSource"
-                ),                new Models.Object(
+                ),
+                new Models.Object(
                     Mesh.Plane(),
                     new Vector3(2.0f, 0.0f, 0.0f),
                     Quaternion.FromEulerAngles(float.Pi/2, 0, float.Pi/2),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Wall1"
                 ),
@@ -318,6 +329,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Plane(),
                     new Vector3(0.0f, 0.0f, 2.0f),
                     Quaternion.FromEulerAngles(float.Pi/2, 0, 0),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Wall2"
                 ),
@@ -325,6 +337,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Plane(),
                     new Vector3(-2.0f, 0.0f, 0.0f),
                     Quaternion.FromEulerAngles(float.Pi/2, 0, float.Pi/2),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Wall3"
                 ),
@@ -332,6 +345,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Plane(),
                     new Vector3(0.0f, 0.0f, -2.0f),
                     Quaternion.FromEulerAngles(float.Pi/2, 0, 0),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Wall4"
                 ),
@@ -339,6 +353,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Plane(),
                     new Vector3(0.0f, -2.0f, 0.0f),
                     Quaternion.FromEulerAngles(0, 0, 0),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Wall5"
                 ),
@@ -346,6 +361,7 @@ namespace SimpleRecursiveRenderer
                     Mesh.Plane(),
                     new Vector3(0.0f, 2.0f, 0.0f),
                     Quaternion.FromEulerAngles(0, 0, 0),
+                    new Vector3(1.0f, 1.0f, 1.0f),
                     Material.Diffuse(Color4.White),
                     "Wall6"
                 ),

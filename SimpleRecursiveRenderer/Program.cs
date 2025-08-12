@@ -7,7 +7,7 @@ namespace SimpleRecursiveRenderer
     {
         static void Main(string[] args)
         {
-            using (Window window = new Window(960, 540, "Simple Recursive Renderer"))
+            using (Window window = new Window(1024, 768, "Simple Recursive Renderer"))
             {
                 window.Run();
             }

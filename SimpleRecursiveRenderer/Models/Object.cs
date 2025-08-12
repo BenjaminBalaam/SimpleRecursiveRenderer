@@ -12,22 +12,24 @@ namespace SimpleRecursiveRenderer.Models
         public Mesh mesh;
         public Vector3 position;
         public Quaternion rotation;
+        public Vector3 scale;
         public Material material;
         public string name;
 
-        public Object(Mesh mesh, Vector3 position, Quaternion rotation, Material material, string name)
+        public Object(Mesh mesh, Vector3 position, Quaternion rotation, Vector3 scale, Material material, string name)
         {
             this.mesh = mesh;
             this.position = position;
             this.rotation = rotation;
+            this.scale = scale;
             this.material = material;
             this.name = name;
         }
 
         public string ToSave()
         {
-            return "(" + mesh.ToSave() + ")" + position.X + "," + position.Y + "," + position.Z + " " + rotation.X + "," + rotation.Y + "," + rotation.Z + "," + rotation.W + "("
-                 + material.ToSave() + ")" + name;
+            return "(" + mesh.ToSave() + ")" + position.X + "," + position.Y + "," + position.Z + " " + rotation.X + "," + rotation.Y + "," + rotation.Z + "," + rotation.W +
+                " " + scale.X + "," + scale.Y + "," + scale.Z + "(" + material.ToSave() + ")" + name;
         }
 
         public static Object FromLoad(string text)
@@ -52,6 +54,11 @@ namespace SimpleRecursiveRenderer.Models
             string[] f2 = parts2[j].Split(",");
             Quaternion new_rotation = new Quaternion(float.Parse(f2[0]), float.Parse(f2[1]), float.Parse(f2[2]), float.Parse(f2[3]));
 
+            j++;
+
+            string[] f3 = parts2[j].Split(",");
+            Vector3 new_scale = new Vector3(float.Parse(f3[0]), float.Parse(f3[1]), float.Parse(f3[2]));
+
             i++;
 
             Material new_material = Material.FromLoad(parts[i]);
@@ -60,7 +67,7 @@ namespace SimpleRecursiveRenderer.Models
 
             string new_name = parts[i];
 
-            return new Object(new_mesh, new_position, new_rotation, new_material, new_name);
+            return new Object(new_mesh, new_position, new_rotation, new_scale, new_material, new_name);
         }
 
         public static Object FromOBJ(string text)
@@ -106,21 +113,21 @@ namespace SimpleRecursiveRenderer.Models
                 }
             }
 
-            Models.Object obj = new Models.Object(new Mesh(verts_list.ToArray(), tris_list.ToArray()), Vector3.Zero, Quaternion.Identity, Material.Diffuse(Color4.White), name);
+            Models.Object obj = new Models.Object(new Mesh(verts_list.ToArray(), tris_list.ToArray()), Vector3.Zero, Quaternion.Identity, Vector3.One, Material.Diffuse(Color4.White), name);
 
             return obj;
         }
 
         public static Object DefaultCube()
         {
-            return new Object(Mesh.DefaultCube(), Vector3.Zero, Quaternion.Identity, Material.Diffuse(Color4.White), "Cube");
+            return new Object(Mesh.DefaultCube(), Vector3.Zero, Quaternion.Identity, Vector3.One, Material.Diffuse(Color4.White), "Cube");
         }
 
         public static Object DefaultPlane()
         {
             return new Object(new Mesh(new Vector3[] { new Vector3(1, 0, 1), new Vector3(1, 0, -1), new Vector3(-1, 0, 1), new Vector3(-1, 0, -1) },
                 new Triangle[] { new Triangle(0, 1, 2), new Triangle(1, 2, 3) }),
-                Vector3.Zero, Quaternion.Identity, Material.Diffuse(Color4.White), "Cube");
+                Vector3.Zero, Quaternion.Identity, Vector3.One, Material.Diffuse(Color4.White), "Cube");
         }
     }
 }

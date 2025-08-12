@@ -45,6 +45,7 @@ namespace SimpleRecursiveRenderer
         // Object data
         Vector3 objPos;
         Vector3 objEuler;
+        Vector3 objScale;
 
         // Camera data
         Vector3 camPos;
@@ -150,11 +151,14 @@ namespace SimpleRecursiveRenderer
             windowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings;
             ImGui.GetStyle().WindowRounding = 5.0f;
 
-            ImGui.Begin("Side Menu");
+            ImGui.Begin("Side Menu", ImGuiWindowFlags.NoSavedSettings);
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
-            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 480));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 580));
             ImGui.End();
-            ImGui.Begin("Save Project");
+            ImGui.Begin("Save Project", ImGuiWindowFlags.NoSavedSettings);
+            ImGui.SetWindowPos(new System.Numerics.Vector2(300, 0));
+            ImGui.End();
+            ImGui.Begin("Load Object", ImGuiWindowFlags.NoSavedSettings);
             ImGui.SetWindowPos(new System.Numerics.Vector2(300, 0));
             ImGui.End();
 
@@ -313,6 +317,7 @@ namespace SimpleRecursiveRenderer
             // Object data
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
+            objScale = selected_object.scale;
 
             // Camera data
             camPos = world.camera.position;
@@ -354,7 +359,7 @@ namespace SimpleRecursiveRenderer
             foreach (Models.Object obj in this.world.objects)
             {
                 // The matrix representing the transform from local space to world space
-                Matrix4 local = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+                Matrix4 local = Matrix4.CreateScale(obj.scale) * Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
 
                 foreach (Triangle tri in obj.mesh.triangles)
                 {
@@ -395,7 +400,7 @@ namespace SimpleRecursiveRenderer
             Color4 colour = new Color4(0.0f, 0.0f, 0.0f, 1.0f);
 
             // The matrix representing the transform from local space to world space
-            Matrix4 local = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+            Matrix4 local = Matrix4.CreateScale(obj.scale) * Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
 
             foreach (Triangle tri in obj.mesh.triangles)
             {
@@ -511,6 +516,7 @@ namespace SimpleRecursiveRenderer
         {
             selected_object.position = objPos;
             selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
+            selected_object.scale = objScale;
 
             world.camera.position = camPos;
             world.camera.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(camEuler));
@@ -546,6 +552,11 @@ namespace SimpleRecursiveRenderer
                     ImGui.DragFloat("Pitch", ref objEuler.X, uiDragSpeed);
                     ImGui.DragFloat("Yaw", ref objEuler.Y, uiDragSpeed);
                     ImGui.DragFloat("Roll", ref objEuler.Z, uiDragSpeed);
+
+                    ImGui.Text("Scale");
+                    ImGui.DragFloat("X##Scale", ref objScale.X, uiDragSpeed);
+                    ImGui.DragFloat("Y##Scale", ref objScale.Y, uiDragSpeed);
+                    ImGui.DragFloat("Z##Scale", ref objScale.Z, uiDragSpeed);
 
                     if (ImGui.Button("Edit Material"))
                     {
@@ -711,7 +722,6 @@ namespace SimpleRecursiveRenderer
             {
                 ImGui.Begin("Load Object", ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
 
-                ImGui.SetWindowPos(new System.Numerics.Vector2(20, 20));
                 ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
 
                 FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "open", ".obj");

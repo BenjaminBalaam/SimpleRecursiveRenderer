@@ -69,7 +69,7 @@ namespace SimpleRecursiveRenderer.Models
             {
                 Object obj = colliders[i];
 
-                Matrix4 local = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+                Matrix4 local = Matrix4.CreateScale(obj.scale) * Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
 
                 Vector3[] verts = new Vector3[obj.mesh.vertices.Length];
 

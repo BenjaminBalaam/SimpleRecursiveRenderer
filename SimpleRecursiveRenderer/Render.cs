@@ -8,6 +8,7 @@ using System.Drawing;
 using System.ComponentModel;
 using System.Text.Json.Serialization.Metadata;
 using System.Reflection;
+using System.Xml.Schema;
 
 namespace SimpleRecursiveRenderer
 {
@@ -210,7 +211,10 @@ namespace SimpleRecursiveRenderer
             // Draws the rendered image into the screen buffer
             GL.DrawElements(PrimitiveType.Triangles, faces.Length, DrawElementsType.UnsignedInt, 0);
 
-            DrawGui();
+            if (window.IsFocused)
+            {
+                DrawGui();
+            }
 
             SwapBuffers();
         }
@@ -319,7 +323,7 @@ namespace SimpleRecursiveRenderer
             }
         }
 
-            void DrawGui()
+        void DrawGui()
         {
             // Creates the window
             ImGui.Begin("Render Menu", windowFlags);
@@ -438,7 +442,7 @@ namespace SimpleRecursiveRenderer
                         }
 
                         return;
-                    }
+                    }, small_font
                 );
             }
 
@@ -491,6 +495,8 @@ namespace SimpleRecursiveRenderer
 
                     pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample + 1));
 
+                    //pixels[(pixels.GetLength(0) - 1) - y, x] = BlurKernel(0, pixels_internal, x, y);
+
                     if (!threads_close)
                     {
                         pixels_left[current_sample]--;
@@ -537,6 +543,9 @@ namespace SimpleRecursiveRenderer
                 if (ray.hit)
                 {
                     Material material = ray.hit_obj.material;
+
+                    if (ray.hit_obj.name == "Floor")
+                        ;
 
                     bool is_specular = material.specular_p >= random.NextDouble();
 
@@ -645,6 +654,11 @@ namespace SimpleRecursiveRenderer
             return true;
         }
 
+        float RandomHalf()
+        {
+            return (float)random.NextDouble() - 0.5f;
+        }
+
         Vector3 RandomDirection()
         {
             float x = RandomNormalDistribution();
@@ -661,6 +675,33 @@ namespace SimpleRecursiveRenderer
             float rho = (float)MathHelper.Sqrt(-2 * MathHelper.Log(random.NextDouble()));
 
             return rho * (float)MathHelper.Cos(θ);
+        }
+
+        Color4 BlurKernel(int kernel_size, Vector3[,] pixels, int x, int y)
+        {
+            int count = 5;
+
+            Vector3 total = 5 * pixels[(pixels.GetLength(0) - 1) - y, x] / (current_sample + 1);
+
+            for (int i = -kernel_size; i < kernel_size + 1; i++)
+            {
+                for (int j = -kernel_size; j < kernel_size + 1; j++)
+                {
+                    if ((pixels.GetLength(0) - 1 < y + i) || (0 > y + i) || (pixels.GetLength(1) - 1 < x + j) || (0 > x + j))
+                    {
+                        continue;
+                    }
+
+                    if (pixels[(pixels.GetLength(0) - 1) - (y + i), (x + j)] != Vector3.Zero)
+                    {
+                        count++;
+
+                        total += pixels[(pixels.GetLength(0) - 1) - (y + i), (x + j)] / (current_sample + 1);
+                    }
+                }
+            }
+
+            return Helper.VectorToColour(total / count);
         }
 
         public override void Dispose()

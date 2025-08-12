@@ -124,6 +124,20 @@ namespace SimpleRecursiveRenderer
             return (float)Math.Sqrt(Math.Pow(colour.R, 2) + Math.Pow(colour.G, 2) + Math.Pow(colour.B, 2));
         }
 
+        public static Vector3 ScreenNormalise(Vector3 colour)
+        {
+            float max = Math.Max(colour.X, Math.Max(colour.Y, colour.Z));
+
+            if (max != 0)
+            {
+                return colour / max;
+            }
+            else
+            {
+                return colour;
+            }
+        }
+
         public static float ZeroClamp(float x)
         {
             return x < 0 ? 0 : x;

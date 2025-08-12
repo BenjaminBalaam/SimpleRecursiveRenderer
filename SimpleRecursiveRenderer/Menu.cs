@@ -103,7 +103,10 @@ namespace SimpleRecursiveRenderer
             // Clears the colour buffers
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
-            DrawGui();
+            if (window.IsFocused)
+            {
+                DrawGui();
+            }
 
             SwapBuffers();
         }

@@ -374,12 +374,9 @@ namespace SimpleRecursiveRenderer
             new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);
         }
 
-        public bool CloseConfirm(ImGuiController GuiController, string text, Action save, Action close)
+        public bool CloseConfirm(ImGuiController GuiController, string text, Action save, Action close, ImFontPtr font)
         {
             bool close_after = false;
-
-            ImFontPtr font = ImGui.GetIO().Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 15);
-            GuiController.CreateDeviceResources();
 
             ImGui.PushFont(font);
 

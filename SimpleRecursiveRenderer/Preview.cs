@@ -81,6 +81,7 @@ namespace SimpleRecursiveRenderer
         Vector2 mouse_origin;
         Vector2 current_mouse_pos;
         Models.Object old_object;
+        bool duplicating;
 
         // Latest Save File
         string latest_save_file;
@@ -267,13 +268,16 @@ namespace SimpleRecursiveRenderer
             GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Fill);
             GL.Disable(EnableCap.PolygonOffsetLine);
 
-            if (tutorial_mode)
+            if (window.IsFocused)
             {
-                DrawTutorialGui();
-            }
-            else
-            {
-                DrawGui();
+                if (tutorial_mode)
+                {
+                    DrawTutorialGui();
+                }
+                else
+                {
+                    DrawGui();
+                }
             }
 
             // Swaps the screen buffers so the screen is updated
@@ -379,6 +383,7 @@ namespace SimpleRecursiveRenderer
             scaling = "";
             mouse_origin = Vector2.Zero;
             current_mouse_pos = Vector2.Zero;
+            duplicating = false;
 
             // General global data
             mouse_clicked = false;
@@ -701,19 +706,6 @@ namespace SimpleRecursiveRenderer
                 {
                     material_open = "";
                 }
-                else
-                {
-                    if (CheckBeforeExit())
-                    {
-                        // Close the mode
-                        Dispose();
-
-                        // Move to the menu
-                        window.ToMainMenu();
-
-                        return;
-                    }
-                }
             }
 
             if (!(window.close_confirm_open || file_browser_open || obj_browser_open || add_object_open || (material_open != "")))
@@ -796,6 +788,50 @@ namespace SimpleRecursiveRenderer
                     {
                         scaling = "Z";
                     }
+                }
+
+                if (keyboardState.IsKeyPressed(Keys.F5))
+                {
+                    // Close the mode
+                    Dispose();
+
+                    // Move to the render mode
+                    window.ToRender(world);
+
+                    return;
+                }
+
+                if (keyboardState.IsKeyPressed(Keys.Delete))
+                {
+                    if (world.objects.Length > 1)
+                    {
+                        int i = Array.IndexOf(world.objects, selected_object);
+
+                        if (i + 1 == world.objects.Length)
+                        {
+                            i--;
+                        }
+
+                        world.RemoveObject(selected_object);
+
+                        selected_object = world.objects[i];
+
+                        ReassignGui();
+                    }
+                }
+
+                if ((keyboardState.IsKeyDown(Keys.LeftControl) || keyboardState.IsKeyDown(Keys.RightControl)) && keyboardState.IsKeyDown(Keys.D))
+                {
+                    if (!duplicating)
+                    {
+                        duplicating = true;
+
+                        world.AddObject(selected_object.Clone());
+                    }
+                }
+                else if (duplicating)
+                {
+                    duplicating = false;
                 }
             }
         }
@@ -916,9 +952,16 @@ namespace SimpleRecursiveRenderer
 
                     if (ImGui.Button("Delete Object") && world.objects.Length > 1)
                     {
+                        int i = Array.IndexOf(world.objects, selected_object);
+
+                        if (i + 1 == world.objects.Length)
+                        {
+                            i--;
+                        }
+
                         world.RemoveObject(selected_object);
 
-                        selected_object = world.objects[world.objects.Length - 1];
+                        selected_object = world.objects[i];
 
                         ReassignGui();
                     }
@@ -1206,7 +1249,7 @@ namespace SimpleRecursiveRenderer
                         }
 
                         return;
-                    }
+                    }, small_font
                 );
             }
 
@@ -1491,7 +1534,7 @@ namespace SimpleRecursiveRenderer
                         }
 
                         return;
-                    }
+                    }, small_font
                 );
             }
 

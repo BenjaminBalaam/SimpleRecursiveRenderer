@@ -243,6 +243,14 @@ namespace SimpleRecursiveRenderer
             var files = new List<string>();
             var dirs = new List<string>();
 
+            try {
+                Directory.GetFileSystemEntries(fullName, "");
+            }
+            catch
+            {
+                return new List<string>();
+            }
+
             foreach (var fse in Directory.GetFileSystemEntries(fullName, ""))
             {
                 if (Directory.Exists(fse))

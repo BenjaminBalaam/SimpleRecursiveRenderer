@@ -107,5 +107,10 @@ namespace SimpleRecursiveRenderer
         {
             return x < 0 ? 0 : x;
         }
+
+        public static float GetColourMagnitude(Color4 colour)
+        {
+            return (float)Math.Sqrt(Math.Pow(colour.R, 2) + Math.Pow(colour.G, 2) + Math.Pow(colour.B, 2));
+        }
     }
 }

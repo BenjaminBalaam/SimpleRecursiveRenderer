@@ -22,17 +22,39 @@ namespace SimpleRecursiveRenderer.Models
             this.direction = direction;
         }
 
-        public bool Cast(Object[] colliders)
+        public bool Cast(Object[] colliders, Matrix4 view, Matrix4 projection, Quaternion view_rot)
         {
+            Mesh[] meshes = new Mesh[colliders.Length];
+
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Models.Object obj = colliders[i];
+
+                Matrix4 local = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+
+                Vector3[] verts = new Vector3[obj.mesh.vertices.Length];
+
+                foreach (Triangle tri in obj.mesh.triangles)
+                {
+                    verts[tri.v1] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v1], 1) * local * view * projection);
+                    verts[tri.v2] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v2], 1) * local * view * projection);
+                    verts[tri.v3] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v3], 1) * local * view * projection);
+                }
+                meshes[i] = new Mesh(verts, obj.mesh.triangles);
+
+            }
+
             hit_λ = float.MaxValue;
 
-            foreach (Object obj in colliders)
+            for (int i = 0; i < meshes.Length; i++)
             {
-                foreach (Triangle face in obj.mesh.triangles)
+                Mesh mesh = meshes[i];
+
+                foreach (Triangle face in mesh.triangles)
                 {
-                    Vector3 c1 = obj.mesh.vertices[face.v1];
-                    Vector3 c2 = obj.mesh.vertices[face.v2];
-                    Vector3 c3 = obj.mesh.vertices[face.v3];
+                    Vector3 c1 = mesh.vertices[face.v1];
+                    Vector3 c2 = mesh.vertices[face.v2];
+                    Vector3 c3 = mesh.vertices[face.v3];
 
                     // n - Normal
                     Vector3 n = Vector3.Cross(c2 - c1, c3 - c1);
@@ -64,10 +86,11 @@ namespace SimpleRecursiveRenderer.Models
                     if (λ >= 0 && in_point && λ < hit_λ)
                     {
                         hit_λ = λ;
-                        hit_obj = obj;
+                        hit_obj = colliders[i];
                         hit_face = face;
-                        hit_normal = n;
-                        hit_position = collision_pos;
+                        hit_normal = Helper.RemoveHomogeneity(new Vector4(n, 1) * projection.Inverted() * Matrix4.CreateFromQuaternion(view_rot)).Normalized();
+                        //hit_normal = Helper.RemoveHomogeneity(new Vector4(n, 0) * projection.Inverted() * view.Inverted()).Normalized();
+                        hit_position = Helper.RemoveHomogeneity(new Vector4(collision_pos, 1) * projection.Inverted() * view.Inverted());
 
                         hit = true;
                     }

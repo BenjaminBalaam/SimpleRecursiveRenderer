@@ -13,7 +13,7 @@ namespace SimpleRecursiveRenderer.Tests
         {
             World world = new World(Color4.Black, new Models.Object[] {
                 new Models.Object(Mesh.Floor(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(float.Pi / 2, 0, 0), new Color4(0, 0, 0, 1), "")
-            }, new Camera(Vector3.Zero, Quaternion.Identity));
+            }, new Camera(new Vector3(0, 0, 1), Quaternion.Identity));
 
             Preview preview = (Preview)FormatterServices.GetUninitializedObject(typeof(Preview));
             preview.window_size = new Vector2i(2, 2);
@@ -21,9 +21,7 @@ namespace SimpleRecursiveRenderer.Tests
 
             preview.InitialiseData();
 
-            Ray ray = preview.MouseRayCast(new Vector2(2, 2), Vector3.Zero, Quaternion.Identity, 45.0f, new Models.Object[] {
-                new Models.Object(Mesh.Floor(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(float.Pi / 2, 0, 0), new Color4(0, 0, 0, 1), "")
-            }, new Vector2(1, 1));
+            Ray ray = preview.MouseRayCast(new Vector2(1, 1));
 
             Assert.That(ray.hit);
             Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.01f));

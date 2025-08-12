@@ -371,57 +371,17 @@ namespace SimpleRecursiveRenderer
             raw_face_data = face_list.ToArray();
         }
 
-        public Ray MouseRayCast(Vector2 window_size, Vector3 view_pos, Quaternion view_rot, float cam_FOV, Models.Object[] objects, Vector2 click_pos)
+        public Ray MouseRayCast(Vector2 click_pos)
         {
-            Models.Object[] objs = new Models.Object[objects.Length];
-
-            for (int i = 0; i < objects.Length; i++)
-            {
-                Models.Object obj = objects[i];
-
-                Matrix4 transform = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
-                Matrix4 view = Matrix4.CreateTranslation(-view_pos) * Matrix4.CreateFromQuaternion(view_rot.Inverted());
-                Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(cam_FOV), (float)window_size.X / (float)window_size.Y, 0.1f, 1000.0f);
-
-                Vector3[] verts = new Vector3[obj.mesh.vertices.Length];
-
-                foreach (Triangle tri in obj.mesh.triangles)
-                {
-                    verts[tri.v1] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v1], 1) * transform * view * projection);
-                    verts[tri.v2] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v2], 1) * transform * view * projection);
-                    verts[tri.v3] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v3], 1) * transform * view * projection);
-                }
-
-                objs[i] = new Models.Object(new Mesh(verts, obj.mesh.triangles), Vector3.Zero, Quaternion.Identity, obj.colour, obj.name);
-
-            }
-
             Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, -1), Vector3.UnitZ);
 
-            ray.Cast(objs);
+            Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
+            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(camFOV), (float)window_size.X / (float)window_size.Y, 0.1f, 1000.0f);
 
-            if (ray.hit)
-            {
-                for (int i = 0; i < objs.Length; i++)
-                {
-                    if (objs[i] == ray.hit_obj)
-                    {
-                        ray.hit_obj = objects[i];
-
-                        Matrix4 view = Matrix4.CreateTranslation(-view_pos) * Matrix4.CreateFromQuaternion(view_rot.Inverted());
-                        Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(cam_FOV), (float)window_size.X / (float)window_size.Y, 0.1f, 100.0f);
-
-                        ray.hit_position = Helper.RemoveHomogeneity(new Vector4(ray.hit_position, 1) * projection.Inverted() * view.Inverted());
-                        ray.hit_normal = Helper.RemoveHomogeneity(new Vector4(ray.hit_normal, 1) * projection.Inverted() * Matrix4.CreateFromQuaternion(view_rot)).Normalized();
-
-                        //ray.hit_position = (new Vector4((new Vector4(ray.hit_position, 1) * projection.Inverted()).Xyz, 1) * view.Inverted()).Xyz;
-                        //ray.hit_normal = (new Vector4((new Vector4(ray.hit_normal, 1) * projection.Inverted()).Xyz, 1) * Matrix4.CreateFromQuaternion(view_rot)).Xyz;
-                    }
-                }
-            }
+            ray.Cast(world.objects, view, projection, viewRot);
 
             return ray;
-        }
+    }
 
     void ProcessMouseInput()
         {
@@ -460,7 +420,7 @@ namespace SimpleRecursiveRenderer
                 if (MouseState.IsButtonPressed(MouseButton.Left))
                 {
                     // If left clicked, a ray is cast from where they clicked
-                    Ray ray = MouseRayCast(window_size, viewPos, viewRot, camFOV, world.objects, MouseState.Position);
+                    Ray ray = MouseRayCast(MouseState.Position);
                     //Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, MouseState.Position);
 
                     // If the ray hit an object make this the selected object and update the gui accordingly

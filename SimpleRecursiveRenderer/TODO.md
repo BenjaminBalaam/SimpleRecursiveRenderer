@@ -2,11 +2,15 @@
 
 ### Bugs
 
-### Features
+### Needed Features
+- [ ] Multithreaded rendering
+- [ ] Outliner
 - [ ] Scale object
 - [ ] Reduced settings mode
-- [ ] Outliner
 - [ ] Keyboard shortcuts
 
-### Check and Confirm
+### Possible Features
+- [ ] Undo and redo
+
+### Test
 - [ ] Render mode

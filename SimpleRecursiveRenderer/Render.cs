@@ -83,7 +83,7 @@ namespace SimpleRecursiveRenderer
 
             // <OpenGL Initialisation>
             GL.ClearColor(Color4.Black);
-
+            
             // Creates the vertex buffer and array
             VertexBufferObject = GL.GenBuffer();
             VertexArrayObject = GL.GenVertexArray();

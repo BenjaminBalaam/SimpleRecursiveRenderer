@@ -61,7 +61,7 @@ namespace SimpleRecursiveRenderer
         {
             base.OnLoad();
 
-            ProccessWorld();
+            ProcessWorld();
 
             GL.ClearColor(world.bgColour);
 
@@ -105,6 +105,8 @@ namespace SimpleRecursiveRenderer
             //ImGui.SetWindowSize(new System.Numerics.Vector2(400, 500));
 
             GL.Enable(EnableCap.DepthTest);
+            GL.PolygonOffset(-2, 0);
+            GL.LineWidth(2);
 
             //CursorState = CursorState.Grabbed;
 
@@ -128,7 +130,7 @@ namespace SimpleRecursiveRenderer
         {
             base.OnUpdateFrame(e);
 
-            ProccessWorld();
+            ProcessWorld();
 
             GL.ClearColor(world.bgColour);
 
@@ -210,6 +212,22 @@ namespace SimpleRecursiveRenderer
 
             GL.BindVertexArray(VertexArrayObject);
             GL.DrawElements(PrimitiveType.Triangles, indices.Length, DrawElementsType.UnsignedInt, 0);
+
+            GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Line);
+            GL.Enable(EnableCap.PolygonOffsetLine);
+
+            ProcessWireframeWorld();
+
+            GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
+
+            GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsageHint.DynamicDraw);
+
+            GL.BindVertexArray(VertexArrayObject);
+
+            GL.DrawElements(PrimitiveType.Triangles, indices.Length, DrawElementsType.UnsignedInt, 0);
+
+            GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Fill);
+            GL.Disable(EnableCap.PolygonOffsetLine);
 
             ImGui.Begin("Menu", windowFlags);
 
@@ -325,7 +343,7 @@ namespace SimpleRecursiveRenderer
             objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
         }
 
-        void ProccessWorld()
+        void ProcessWorld()
         {
             List<float> vert_list = new List<float>();
             List<uint> tris_list = new List<uint>();
@@ -353,6 +371,36 @@ namespace SimpleRecursiveRenderer
 
                     tris_list.AddRange(new [] { (uint)(vert_list.Count / 23 - 1), (uint)(vert_list.Count / 23 - 2), (uint)(vert_list.Count / 23 - 3) });
                 }
+            }
+
+            vertices = vert_list.ToArray();
+            indices = tris_list.ToArray();
+        }
+
+        void ProcessWireframeWorld()
+        {
+            List<float> vert_list = new List<float>();
+            List<uint> tris_list = new List<uint>();
+
+            Models.Object obj = selected_object;
+
+            Color4 colour = new Color4(0.0f, 0.0f, 0.0f, 1.0f);
+
+            Matrix4 local = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+
+            foreach (Triangle tri in obj.mesh.triangles)
+            {
+                vert_list.AddRange(new[] { obj.mesh.vertices[tri.v1].X, obj.mesh.vertices[tri.v1].Y, obj.mesh.vertices[tri.v1].Z,
+                                           colour.R, colour.G, colour.B, colour.A });
+                vert_list.AddRange(Helper.Matrix4ToArray(local));
+                vert_list.AddRange(new[] { obj.mesh.vertices[tri.v2].X, obj.mesh.vertices[tri.v2].Y, obj.mesh.vertices[tri.v2].Z,
+                                           colour.R, colour.G, colour.B, colour.A });
+                vert_list.AddRange(Helper.Matrix4ToArray(local));
+                vert_list.AddRange(new[] { obj.mesh.vertices[tri.v3].X, obj.mesh.vertices[tri.v3].Y, obj.mesh.vertices[tri.v3].Z,
+                                           colour.R, colour.G, colour.B, colour.A });
+                vert_list.AddRange(Helper.Matrix4ToArray(local));
+
+                tris_list.AddRange(new[] { (uint)(vert_list.Count / 23 - 1), (uint)(vert_list.Count / 23 - 2), (uint)(vert_list.Count / 23 - 3) });
             }
 
             vertices = vert_list.ToArray();

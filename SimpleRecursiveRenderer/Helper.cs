@@ -50,7 +50,8 @@ namespace SimpleRecursiveRenderer
 
         public static Vector3 RemoveHomogeneity(Vector4 v)
         {
-            float w = float.Abs(v.W);
+            float w = v.W;
+            float abs_w = float.Abs(w);
 
             if (w == 0)
             {
@@ -58,7 +59,7 @@ namespace SimpleRecursiveRenderer
             }
             else
             {
-                return new Vector3(v.X / w, v.Y / w, v.Z / w);
+                return new Vector3(v.X / abs_w, v.Y / abs_w, v.Z / w);
             }
         }
 

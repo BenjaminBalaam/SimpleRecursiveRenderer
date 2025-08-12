@@ -19,7 +19,7 @@ namespace SimpleRecursiveRenderer.Tests
             Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.01f));
             Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.01f));
             Assert.That(ray.hit_position.Z, Is.EqualTo(0).Within(0.01f));
-            Assert.AreEqual(new Vector3(0, 0, -1), ray.hit_normal);
+            Assert.AreEqual(new Vector3(0, 0, 1), ray.hit_normal);
         }
 
         [Test]
@@ -34,7 +34,7 @@ namespace SimpleRecursiveRenderer.Tests
             Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.01f));
             Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.01f));
             Assert.That(ray.hit_position.Z, Is.EqualTo(1).Within(0.01f));
-            Assert.AreEqual(new Vector3(0, 0, -1), ray.hit_normal);
+            Assert.AreEqual(new Vector3(0, 0, 1), ray.hit_normal);
         }
 
         [Test]

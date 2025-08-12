@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimpleRecursiveRenderer", "
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimpleRecursiveRenderer.Tests", "SimpleRecursiveRenderer.Tests\SimpleRecursiveRenderer.Tests.csproj", "{2CBA0240-E56C-4564-896A-9560F7165085}"
 EndProject
+Project("{54435603-DBB4-11D2-8724-00A0C9A8B90C}") = "SimpleRecursiveRenderer.Installer", "SimpleRecursiveRenderer.Installer\SimpleRecursiveRenderer.Installer.vdproj", "{87BCFF73-AFBB-4C93-B4BC-5437CD30B903}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,11 +23,17 @@ Global
 		{2CBA0240-E56C-4564-896A-9560F7165085}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2CBA0240-E56C-4564-896A-9560F7165085}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2CBA0240-E56C-4564-896A-9560F7165085}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87BCFF73-AFBB-4C93-B4BC-5437CD30B903}.Debug|Any CPU.ActiveCfg = Debug
+		{87BCFF73-AFBB-4C93-B4BC-5437CD30B903}.Release|Any CPU.ActiveCfg = Release
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {C42D9E93-E08C-4352-8CBD-9C6CFD428A93}
+	EndGlobalSection
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -35,7 +35,7 @@ namespace SimpleRecursiveRenderer
             if (success1 == 0)
             {
                 string infoLog = GL.GetShaderInfoLog(VertexShader);
-                Console.WriteLine(infoLog);
+                System.Diagnostics.Debug.WriteLine(infoLog);
             }
 
             GL.CompileShader(FragmentShader);
@@ -45,7 +45,7 @@ namespace SimpleRecursiveRenderer
             if (success2 == 0)
             {
                 string infoLog = GL.GetShaderInfoLog(FragmentShader);
-                Console.WriteLine(infoLog);
+                System.Diagnostics.Debug.WriteLine(infoLog);
             }
             // </>
 
@@ -62,7 +62,7 @@ namespace SimpleRecursiveRenderer
             if (success4 == 0)
             {
                 string infoLog = GL.GetProgramInfoLog(Handle);
-                Console.WriteLine(infoLog);
+                System.Diagnostics.Debug.WriteLine(infoLog);
             }
 
             // Closes the shaders
@@ -128,7 +128,7 @@ namespace SimpleRecursiveRenderer
         {
             if (disposedValue == false)
             {
-                Console.WriteLine("GPU Resource leak! Did you forget to call Dispose()?");
+                System.Diagnostics.Debug.WriteLine("GPU Resource leak! Did you forget to call Dispose()?");
             }
         }
     }

@@ -362,30 +362,32 @@ namespace SimpleRecursiveRenderer
                         SaveImage(browser.SelectedFile);
 
                         FileBrowser.RemoveFilePicker(browser);
+
+                        if (close_after)
+                        {
+                            // Close the mode
+                            Dispose();
+
+                            if (closing_program)
+                            {
+                                // Move to preview with closing
+                                window.ToPreview(world, true);
+                            }
+                            else
+                            {
+                                // Move to preview
+                                window.ToPreview(world);
+                            }
+
+                            return;
+                        }
                     }
 
                     file_browser_open = false;
 
                     rendering_paused = false;
 
-                    if (close_after)
-                    {
-                        // Close the mode
-                        Dispose();
-
-                        if (closing_program)
-                        {
-                            // Move to preview with closing
-                            window.ToPreview(world, true);
-                        }
-                        else
-                        {
-                            // Move to preview
-                            window.ToPreview(world);
-                        }
-
-                        return;
-                    }
+                    window.close_once = false;
                 }
 
                 ImGui.End();

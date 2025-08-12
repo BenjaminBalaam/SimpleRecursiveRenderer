@@ -409,9 +409,14 @@ namespace SimpleRecursiveRenderer
                 foreach (Triangle tri in obj.mesh.triangles)
                 {
                     // The colour of each face is slightly adjusted based on the normal so you can see the different faces
-                    float scaler = 0.3f * Helper.GetColourMagnitude(obj.material.colour);
+                    float scaler = 0.1f;
                     Vector3 n = Helper.NormaliseAndAbs(Vector3.Cross(obj.mesh.vertices[tri.v2] - obj.mesh.vertices[tri.v1], obj.mesh.vertices[tri.v3] - obj.mesh.vertices[tri.v1]));
-                    Color4 col = new Color4(obj.material.colour.R + scaler * n.X, obj.material.colour.G + scaler * n.Y, obj.material.colour.B + scaler * n.Z, obj.material.colour.A);
+                    int seed = int.Parse(((int)Math.Abs(n.X * 1000)).ToString() + ((int)Math.Abs(n.Y * 1000)).ToString() + ((int)Math.Abs(n.Z * 1000)).ToString());
+                    Random rand = new Random(seed);
+                    float adjustment = (float)(rand.NextDouble() - 0.5) * scaler;
+                    Color4 col = new Color4(obj.material.colour.R + adjustment, obj.material.colour.G + adjustment, obj.material.colour.B + adjustment, obj.material.colour.A);
+
+                    //Color4 col = new Color4(obj.material.colour.R + scaler * n.X, obj.material.colour.G + scaler * n.Y, obj.material.colour.B + scaler * n.Z, obj.material.colour.A);
 
                     // Adds the vertex data to the list
                     vert_list.AddRange(new[] { obj.mesh.vertices[tri.v1].X, obj.mesh.vertices[tri.v1].Y, obj.mesh.vertices[tri.v1].Z,
@@ -845,24 +850,48 @@ namespace SimpleRecursiveRenderer
             {
                 if (objOldScale.X != objScale.X)
                 {
-                    float scaler = objScale.X / objOldScale.X;
+                    if (objOldScale.X != 0)
+                    {
+                        float scaler = objScale.X / objOldScale.X;
 
-                    objScale.Y *= scaler;
-                    objScale.Z *= scaler;
+                        objScale.Y *= scaler;
+                        objScale.Z *= scaler;
+                    }
+                    else
+                    {
+                        objScale.Y = objScale.X;
+                        objScale.Z = objScale.X;
+                    }
                 }
                 else if (objOldScale.Y != objScale.Y)
                 {
-                    float scaler = objScale.Y / objOldScale.Y;
+                    if (objOldScale.Y != 0)
+                    {
+                        float scaler = objScale.Y / objOldScale.Y;
 
-                    objScale.X *= scaler;
-                    objScale.Z *= scaler;
+                        objScale.X *= scaler;
+                        objScale.Z *= scaler;
+                    }
+                    else
+                    {
+                        objScale.X = objScale.Y;
+                        objScale.Z = objScale.Y;
+                    }
                 }
                 else if (objOldScale.Z != objScale.Z)
                 {
-                    float scaler = objScale.Z / objOldScale.Z;
+                    if (objOldScale.Z != 0)
+                    {
+                        float scaler = objScale.Z / objOldScale.Z;
 
-                    objScale.X *= scaler;
-                    objScale.Y *= scaler;
+                        objScale.X *= scaler;
+                        objScale.Y *= scaler;
+                    }
+                    else
+                    {
+                        objScale.X = objScale.Z;
+                        objScale.Y = objScale.Z;
+                    }
                 }
             }
 
@@ -919,9 +948,9 @@ namespace SimpleRecursiveRenderer
                     objOldScale = objScale;
 
                     ImGui.Text("Scale");
-                    ImGui.DragFloat("X##Scale", ref objScale.X, uiDragSpeed);
-                    ImGui.DragFloat("Y##Scale", ref objScale.Y, uiDragSpeed);
-                    ImGui.DragFloat("Z##Scale", ref objScale.Z, uiDragSpeed);
+                    ImGui.DragFloat("X##Scale", ref objScale.X, uiDragSpeed, 0, float.MaxValue);
+                    ImGui.DragFloat("Y##Scale", ref objScale.Y, uiDragSpeed, 0, float.MaxValue);
+                    ImGui.DragFloat("Z##Scale", ref objScale.Z, uiDragSpeed, 0, float.MaxValue);
 
                     ImGui.Checkbox("Lock Scale Ratio", ref objLockedScale);
 
@@ -948,6 +977,10 @@ namespace SimpleRecursiveRenderer
                     if (ImGui.Button("Duplicate Object"))
                     {
                         world.AddObject(selected_object.Clone());
+
+                        selected_object = world.objects[world.objects.Length - 1];
+
+                        ReassignGui();
                     }
 
                     if (ImGui.Button("Delete Object") && world.objects.Length > 1)
@@ -1065,28 +1098,30 @@ namespace SimpleRecursiveRenderer
                         SaveProject(browser.SelectedFile);
 
                         FileBrowser.RemoveFilePicker(browser);
+
+                        if (close_after)
+                        {
+                            // Close the mode
+                            Dispose();
+
+                            if (closing_program)
+                            {
+                                // Close Program
+                                window.Close();
+                            }
+                            else
+                            {
+                                // Move to the main menu
+                                window.ToMainMenu();
+                            }
+
+                            return;
+                        }
                     }
 
                     file_browser_open = false;
 
-                    if (close_after)
-                    {
-                        // Close the mode
-                        Dispose();
-
-                        if (closing_program)
-                        {
-                            // Close Program
-                            window.Close();
-                        }
-                        else
-                        {
-                            // Move to the main menu
-                            window.ToMainMenu();
-                        }
-
-                        return;
-                    }
+                    window.close_once = false;
                 }
 
                 ImGui.End();
@@ -1148,6 +1183,10 @@ namespace SimpleRecursiveRenderer
 
                         // Adds to world
                         world.AddObject(obj);
+
+                        selected_object = world.objects[world.objects.Length - 1];
+
+                        ReassignGui();
 
                         add_object_open = false;
                     }
@@ -1303,6 +1342,11 @@ namespace SimpleRecursiveRenderer
                     ImGui.Text("Size");
                     CreateIncrementors(6, ref objScale.X, 0.002f);
 
+                    if (objScale.X < 0)
+                    {
+                        objScale.X = 0;
+                    }
+
                     objScale.Y = objScale.X;
                     objScale.Z = objScale.X;
 
@@ -1382,28 +1426,30 @@ namespace SimpleRecursiveRenderer
                         SaveProject(browser.SelectedFile);
 
                         FileBrowser.RemoveFilePicker(browser);
+
+                        if (close_after)
+                        {
+                            // Close the mode
+                            Dispose();
+
+                            if (closing_program)
+                            {
+                                // Close Program
+                                window.Close();
+                            }
+                            else
+                            {
+                                // Move to the main menu
+                                window.ToMainMenu();
+                            }
+
+                            return;
+                        }
                     }
 
                     file_browser_open = false;
 
-                    if (close_after)
-                    {
-                        // Close the mode
-                        Dispose();
-
-                        if (closing_program)
-                        {
-                            // Close Program
-                            window.Close();
-                        }
-                        else
-                        {
-                            // Move to the main menu
-                            window.ToMainMenu();
-                        }
-
-                        return;
-                    }
+                    window.close_once = false;
                 }
 
                 ImGui.End();
@@ -1571,6 +1617,10 @@ namespace SimpleRecursiveRenderer
 
                 // Add to world
                 world.AddObject(obj);
+
+                selected_object = world.objects[world.objects.Length - 1];
+
+                ReassignGui();
             }
         }
 
@@ -1593,6 +1643,8 @@ namespace SimpleRecursiveRenderer
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
             objScale = selected_object.scale;
+
+            objOldScale = objScale;
         }
 
         void FocusOnObject()

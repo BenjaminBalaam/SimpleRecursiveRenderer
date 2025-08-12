@@ -28,6 +28,8 @@ namespace SimpleRecursiveRenderer
         public string file_name;
         public int current_extension;
 
+        public bool focus_set;
+
         public static FileBrowser GetFilePicker(object o, string startingPath, string type, string searchFilter = null)
         {
             bool onlyAllowFolders = false;
@@ -53,6 +55,8 @@ namespace SimpleRecursiveRenderer
                 fp.type = type;
                 fp.file_name = "";
                 fp.current_extension = 0;
+
+                fp.focus_set = false;
 
                 if (searchFilter != null)
                 {
@@ -102,8 +106,20 @@ namespace SimpleRecursiveRenderer
                     if (di.Parent != null && CurrentFolder != RootFolder)
                     {
                         ImGui.PushStyleColor(ImGuiCol.Text, (uint)Color4.Yellow.ToArgb());
+
+                        if (!focus_set)
+                        {
+                            ImGui.SetKeyboardFocusHere();
+
+                            focus_set = true;
+                        }
+
                         if (ImGui.Selectable("../", false, ImGuiSelectableFlags.DontClosePopups))
+                        {
                             CurrentFolder = di.Parent.FullName;
+
+                            focus_set = false;
+                        }
 
                         ImGui.PopStyleColor();
                     }
@@ -120,6 +136,8 @@ namespace SimpleRecursiveRenderer
                                 CurrentFolder = fse;
 
                                 SelectedFile = Path.Combine(CurrentFolder, file_name);
+
+                                focus_set = false;
                             }
                             ImGui.PopStyleColor();
                         }
@@ -127,11 +145,25 @@ namespace SimpleRecursiveRenderer
                         {
                             var name = Path.GetFileName(fse);
                             bool isSelected = SelectedFile == fse;
+
+                            bool wasSelected = false;
+
+                            if (isSelected)
+                            {
+                                wasSelected = true;
+                            }
+
                             if (ImGui.Selectable(name, isSelected, ImGuiSelectableFlags.DontClosePopups))
                             {
                                 SelectedFile = fse;
 
                                 file_name = name;
+
+                                if (wasSelected)
+                                {
+                                    result = true;
+                                    ImGui.CloseCurrentPopup();
+                                }
                             }
 
                             //if (ImGui.IsMouseDoubleClicked(0))

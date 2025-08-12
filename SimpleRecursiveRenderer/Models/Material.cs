@@ -44,19 +44,19 @@ namespace SimpleRecursiveRenderer.Models
             ImGui.ColorEdit4("##basecolour", ref v_colour);
 
             ImGui.Text("Smoothness");
-            ImGui.DragFloat("##smoothness", ref smoothness, uiDragSpeed);
+            ImGui.DragFloat("##smoothness", ref smoothness, uiDragSpeed / 10, 0, 1);
 
             ImGui.Text("Specular Colour");
             ImGui.ColorEdit4("##specularcolour", ref v_specular_colour);
 
             ImGui.Text("Specular Probability");
-            ImGui.DragFloat("##specularprobability", ref specular_p, uiDragSpeed);
+            ImGui.DragFloat("##specularprobability", ref specular_p, uiDragSpeed / 10, 0, 1);
 
             ImGui.Text("Light Colour");
             ImGui.ColorEdit4("##lightcolour", ref v_light_colour);
 
             ImGui.Text("Light Strength");
-            ImGui.DragFloat("##lightstrength", ref light_strength, uiDragSpeed);
+            ImGui.DragFloat("##lightstrength", ref light_strength, uiDragSpeed, 0, float.MaxValue);
 
             ImGui.PopItemWidth();
 

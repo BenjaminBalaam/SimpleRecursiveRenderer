@@ -43,6 +43,9 @@ namespace SimpleRecursiveRenderer
         float orbitDistance = 5;
         Vector3 orbitPos = Vector3.Zero;
 
+        Vector3 viewPos = Vector3.Zero;
+        Quaternion viewRot = Quaternion.Identity;
+
         public Window(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
         {
             this.world = world;
@@ -109,6 +112,8 @@ namespace SimpleRecursiveRenderer
             camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
 
             bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgColour);
+
+            viewPos = world.camera.position;
         }
 
         protected override void OnUpdateFrame(FrameEventArgs e)
@@ -143,22 +148,22 @@ namespace SimpleRecursiveRenderer
             {
                 orbitDistance = Helper.ZeroClamp(orbitDistance + MouseState.ScrollDelta.Y * -scroll_speed);
 
-                world.camera.position = orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz;
+                viewPos = orbitPos + orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz.Normalized();
             }
 
             if (MouseState.IsButtonDown(MouseButton.Right))
             {
-                world.camera.rotation *= Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed);
+                Vector3 axis = Vector3.UnitX; //Vector3.Cross((new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz, new Vector3(0, 1, 0));
+                viewRot *= Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * -look_speed);
 
-                Vector3 axis = Vector3.Cross((new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz, new Vector3(0, 1, 0));
-                world.camera.rotation *= Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * look_speed);
+                viewRot *= Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed);
 
-                world.camera.position = orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz;
+                viewPos = orbitPos + orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz.Normalized();
             }
 
             if (MouseState.IsButtonReleased(MouseButton.Right))
             {
-                world.camera.position = orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz;
+                viewPos = orbitPos + orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz;
             }
 
             if ((Helper.DegreesToRadians(camEuler) / (2 * float.Pi)).Normalized() * 2 * float.Pi != world.camera.rotation.ToEulerAngles())
@@ -177,7 +182,7 @@ namespace SimpleRecursiveRenderer
 
             GL.Clear(ClearBufferMask.ColorBufferBit);
 
-            Matrix4 view = Matrix4.CreateTranslation(-world.camera.position) * Matrix4.CreateFromQuaternion(world.camera.rotation.Inverted());
+            Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
 
             shader.Use(ClientSize.X, ClientSize.Y, view);
 

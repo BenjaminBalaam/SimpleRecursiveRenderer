@@ -119,5 +119,26 @@ namespace SimpleRecursiveRenderer.Tests
 
             Assert.That(ray2.hit);
         }
+
+        [Test]
+        public void FloorWithCube()
+        {
+            Models.Object floor = new Models.Object(Mesh.Floor(), new Vector3(0, -1, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
+            Models.Object cube = new Models.Object(Mesh.DefaultCube(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
+
+            Ray ray1 = Window.ClickRaytrace(new Vector2(10, 10), new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f,
+                new Models.Object[] { floor, cube },
+                new Vector2(5, 5)
+            );
+
+            Assert.That(ray1.hit_obj, Is.EqualTo(cube));
+
+            Ray ray2 = Window.ClickRaytrace(new Vector2(10, 10), new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f,
+                new Models.Object[] { floor, cube },
+                new Vector2(5, 1)
+            );
+
+            Assert.That(ray2.hit_obj, Is.EqualTo(floor));
+        }
     }
 }

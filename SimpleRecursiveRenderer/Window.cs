@@ -148,7 +148,7 @@ namespace SimpleRecursiveRenderer
             float scroll_speed = 1.0f;
             float look_speed = 0.01f;
 
-            orbitPos = selected_object.position;
+            // orbitPos = selected_object.position;
 
             if (MouseState.ScrollDelta.Y != 0)
             {
@@ -183,7 +183,6 @@ namespace SimpleRecursiveRenderer
 
                 if (ray.hit)
                 {
-                    Console.Write(ray.hit_obj.name);
                     selected_object = ray.hit_obj;
                     ReassignUI();
                 }
@@ -206,8 +205,6 @@ namespace SimpleRecursiveRenderer
 
             GL.BindVertexArray(VertexArrayObject);
             GL.DrawElements(PrimitiveType.Triangles, indices.Length, DrawElementsType.UnsignedInt, 0);
-
-            //ImGui.ShowDemoWindow();
 
             ImGui.Begin("Menu", windowFlags);
 
@@ -233,6 +230,13 @@ namespace SimpleRecursiveRenderer
                     ImGui.ColorEdit4("Colour: ", ref objColour);
 
                     selected_object.colour = (Color4)Helper.SystemToOpenTKVector4(objColour);
+
+                    if (ImGui.Button("Focus Object"))
+                    {
+                        orbitPos = selected_object.position;
+
+                        viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
+                    }
 
                     ImGui.EndTabItem();
                 }
@@ -297,7 +301,7 @@ namespace SimpleRecursiveRenderer
         void ReassignUI()
         {
             objPos = selected_object.position;
-            objEuler = selected_object.rotation.ToEulerAngles();
+            objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
             objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
         }
 
@@ -357,6 +361,7 @@ namespace SimpleRecursiveRenderer
                 }
 
                 objs[i] = new Models.Object(new Mesh(verts, obj.mesh.triangles), Vector3.Zero, Quaternion.Identity, obj.colour, obj.name);
+
             }
 
             Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, -1), Vector3.UnitZ);

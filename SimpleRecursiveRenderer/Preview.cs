@@ -499,7 +499,13 @@ namespace SimpleRecursiveRenderer
 
             if (ImGui.Button("RENDER", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
             {
-                Console.WriteLine("TODO: RENDER");
+                // Close the mode
+                Dispose();
+
+                // Move to the render mode
+                window.ToRender(world);
+
+                return;
             }
 
             ImGui.PopFont();

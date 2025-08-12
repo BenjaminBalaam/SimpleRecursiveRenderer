@@ -15,6 +15,7 @@ namespace SimpleRecursiveRenderer
     {
         Menu menu;
         Preview preview;
+        Render render;
 
         WindowMode current_mode;
 
@@ -124,6 +125,36 @@ namespace SimpleRecursiveRenderer
             menu.window_size = ClientSize;
 
             menu.OnLoad();
+        }
+
+        public void ToPreview(World world)
+        {
+            // Creates the preview
+            preview = new Preview(world);
+            current_mode = preview;
+
+            // Sets preview data
+            preview.window = this;
+            preview.Close = Close;
+            preview.SwapBuffers = SwapBuffers;
+            preview.window_size = ClientSize;
+
+            preview.OnLoad();
+        }
+
+        public void ToRender(World world)
+        {
+            // Creates the render mode
+            render = new Render(world);
+            current_mode = render;
+
+            // Sets render data
+            render.window = this;
+            render.Close = Close;
+            render.SwapBuffers = SwapBuffers;
+            render.window_size = ClientSize;
+
+            render.OnLoad();
         }
 
         World CreateNewWorld()

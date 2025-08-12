@@ -4,17 +4,21 @@ namespace SimpleRecursiveRenderer.Models
 {
     public class World
     {
-        public Color4 bgColour;
-
         public Object[] objects;
-
         public Camera camera;
+        public Material bgMaterial;
+        public Vector2i resolution;
+        public int samples;
+        public int bounces;
 
-        public World(Color4 bgColour, Object[] objects, Camera camera)
+        public World(Object[] objects, Camera camera, Material bgMaterial, Vector2i resolution, int samples, int bounces)
         {
-            this.bgColour = bgColour;
             this.objects = objects;
             this.camera = camera;
+            this.bgMaterial = bgMaterial;
+            this.resolution = resolution;
+            this.samples = samples;
+            this.bounces = bounces;
         }
     }
 }

@@ -8,15 +8,15 @@ namespace SimpleRecursiveRenderer.Models
         public Mesh mesh;
         public Vector3 position;
         public Quaternion rotation;
-        public Color4 colour;
+        public Material material;
         public string name;
 
-        public Object(Mesh mesh, Vector3 position, Quaternion rotation, Color4 colour, string name)
+        public Object(Mesh mesh, Vector3 position, Quaternion rotation, Material material, string name)
         {
             this.mesh = mesh;
             this.position = position;
             this.rotation = rotation;
-            this.colour = colour;
+            this.material = material;
             this.name = name;
         }
     }

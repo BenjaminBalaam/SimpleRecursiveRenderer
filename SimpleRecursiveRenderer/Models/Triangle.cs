@@ -13,5 +13,10 @@ namespace SimpleRecursiveRenderer.Models
             v2 = vertex2;
             v3 = vertex3;
         }
+
+        public static Triangle Dummy()
+        {
+            return new Triangle(0, 0, 0);
+        }
     }
 }

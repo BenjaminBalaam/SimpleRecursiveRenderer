@@ -20,7 +20,7 @@ namespace SimpleRecursiveRenderer
 
         WindowMode current_mode;
 
-        public Window(int width, int height, string title) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title }) {}
+        public Window(int width, int height, string title) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title }) { }
 
         protected override void OnLoad()
         {
@@ -98,7 +98,7 @@ namespace SimpleRecursiveRenderer
         public void NewScene()
         {
             // Creates a new world
-            World world = CreateNewWorld();
+            World world = CreateSampleWorld3();
 
             // Creates the preview
             preview = new Preview(world);
@@ -146,7 +146,7 @@ namespace SimpleRecursiveRenderer
         public void ToRender(World world)
         {
             // Creates the render mode
-            render = new Render(world, new Vector2i(100, 100));
+            render = new Render(world);
             current_mode = render;
 
             // Sets render data
@@ -160,56 +160,114 @@ namespace SimpleRecursiveRenderer
 
         World CreateNewWorld()
         {
-            return new World(new Color4(0.2f, 0.2f, 0.2f, 1.0f), new Models.Object[] {
+            return new World(new Models.Object[] {
                 new Models.Object(
-                        Mesh.DefaultCube(),
-                        new Vector3(0.0f, 0.0f, 0.0f),
-                        new Quaternion(0.0f, 0.0f, 0.0f),
-                        new Color4(1.0f, 1.0f, 1.0f, 1.0f),
-                        "Cube"
+                    Mesh.DefaultCube(),
+                    new Vector3(0.0f, 0.0f, 0.0f),
+                    new Quaternion(0.0f, 0.0f, 0.0f),
+                    Material.Diffuse(Color4.White),
+                    "Cube"
                 )
-            }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f));
+            }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
+            new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0.1f), ClientSize, 50, 2);
         }
 
-        World CreateSampleWorld()
+        World CreateSampleWorld1()
         {
-            return new World(new Color4(0.0f, 0.0f, 0.0f, 1.0f), new Models.Object[] {
+            return new World(new Models.Object[] {
                 new Models.Object(
-                        Mesh.Floor(),
-                        new Vector3(0.0f, -1.0f, 0.0f),
-                        new Quaternion(0.0f, 0.0f, 0.0f),
-                        new Color4(1.0f, 1.0f, 1.0f, 1.0f),
-                        "Floor"
+                    Mesh.Floor(),
+                    new Vector3(0.0f, -1.0f, 0.0f),
+                    new Quaternion(0.0f, 0.0f, 0.0f),
+                    Material.Diffuse(Color4.White),
+                    "Floor"
                 ),
                 new Models.Object(
-                        Mesh.DefaultCube(),
-                        new Vector3(0.0f, 0.0f, 0.0f),
-                        new Quaternion(0.0f, 0.0f, 0.0f),
-                        new Color4(1.0f, 0.0f, 0.0f, 1.0f),
-                        "Cube1"
+                    Mesh.DefaultCube(),
+                    new Vector3(0.0f, 0.0f, 0.0f),
+                    new Quaternion(0.0f, 0.0f, 0.0f),
+                    Material.Diffuse(Color4.Red),
+                    "Cube1"
                 ),
                 new Models.Object(
-                        Mesh.DefaultCube(),
-                        new Vector3(2.0f, 0.0f, 0.0f),
-                        new Quaternion(0.0f, 0.0f, 0.0f),
-                        new Color4(0.0f, 1.0f, 0.0f, 1.0f),
-                        "Cube2"
+                    Mesh.DefaultCube(),
+                    new Vector3(2.0f, 0.0f, 0.0f),
+                    new Quaternion(0.0f, 0.0f, 0.0f),
+                    Material.Diffuse(Color4.Green),
+                    "Cube2"
                 ),
                 new Models.Object(
-                        Mesh.DefaultCube(),
-                        new Vector3(0.0f, 2.0f, 0.0f),
-                        new Quaternion(0.0f, 0.0f, 0.0f),
-                        new Color4(0.0f, 0.0f, 1.0f, 1.0f),
-                        "Cube3"
+                    Mesh.DefaultCube(),
+                    new Vector3(0.0f, 2.0f, 0.0f),
+                    new Quaternion(0.0f, 0.0f, 0.0f),
+                    Material.Diffuse(Color4.Blue),
+                    "Cube3"
                 ),
                 new Models.Object(
-                        Mesh.DefaultCube(),
-                        new Vector3(0.0f, 0.0f, 2.0f),
-                        new Quaternion(0.0f, 0.0f, 0.0f),
-                        new Color4(1.0f, 1.0f, 0.0f, 1.0f),
-                        "Cube4"
+                    Mesh.DefaultCube(),
+                    new Vector3(0.0f, 0.0f, 2.0f),
+                    new Quaternion(0.0f, 0.0f, 0.0f),
+                    Material.Diffuse(Color4.Yellow),
+                    "Cube4"
                 )
-            }, new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(0, 0, 0), 45.0f));
+            }, new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(0, 0, 0), 45.0f),
+            new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0.1f), ClientSize, 50, 2);
+        }
+
+        World CreateSampleWorld2()
+        {
+            return new World(new Models.Object[] {
+                new Models.Object(
+                    Mesh.Floor(),
+                    new Vector3(0.0f, -1.0f, 0.0f),
+                    new Quaternion(0.0f, 0.0f, 0.0f),
+                    new Material(Color4.White, 0.5f, Color4.White, 1, Color4.Black, 0),
+                    "Floor"
+                ),
+                new Models.Object(
+                    Mesh.Plane(),
+                    new Vector3(0.0f, 1.0f, 0.0f),
+                    Quaternion.FromEulerAngles(float.Pi/2, 0, 0),
+                    new Material(Color4.White, 0, Color4.Black, 0, Color4.White, 10),
+                    "LightSource"
+                )
+            }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
+            new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 50, 2);
+        }
+
+        World CreateSampleWorld3()
+        {
+            return new World(new Models.Object[] {
+                new Models.Object(
+                    Mesh.Plane(),
+                    new Vector3(2.0f, 0.0f, 0.0f),
+                    Quaternion.FromEulerAngles(float.Pi/2, 0, float.Pi/2),
+                    new Material(Color4.White, 0, Color4.Black, 0, Color4.White, 1),
+                    "Wall1"
+                ),
+                new Models.Object(
+                    Mesh.Plane(),
+                    new Vector3(0.0f, 0.0f, 2.0f),
+                    Quaternion.FromEulerAngles(float.Pi/2, 0, 0),
+                    Material.Diffuse(Color4.White),
+                    "Wall2"
+                ),
+                new Models.Object(
+                    Mesh.Plane(),
+                    new Vector3(-2.0f, 0.0f, 0.0f),
+                    Quaternion.FromEulerAngles(float.Pi/2, 0, float.Pi/2),
+                    Material.Diffuse(Color4.White),
+                    "Wall3"
+                ),
+                new Models.Object(
+                    Mesh.Plane(),
+                    new Vector3(0.0f, 0.0f, -2.0f),
+                    Quaternion.FromEulerAngles(float.Pi/2, 0, 0),
+                    Material.Diffuse(Color4.White),
+                    "Wall4"
+                ),
+            }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
+            new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);
         }
     }
 }

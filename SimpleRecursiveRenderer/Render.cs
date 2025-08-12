@@ -7,6 +7,7 @@ using OpenTK.Mathematics;
 using SimpleRecursiveRenderer.Models;
 using ImGuiNET;
 using System.Security.Cryptography;
+using System.Diagnostics;
 
 namespace SimpleRecursiveRenderer
 {
@@ -17,6 +18,7 @@ namespace SimpleRecursiveRenderer
         ImGuiController GuiController;
         RenderShader shader;
         Texture texture;
+        Random random;
 
         // OpenGL Buffers and Arrays
         int VertexBufferObject;
@@ -36,11 +38,18 @@ namespace SimpleRecursiveRenderer
 
         // Pixels
         Color4[,] pixels;
+        Vector3[,] pixels_internal;
+        Color4[,] pixels_to_file;
 
-        public Render(World world, Vector2i resolution)
+        // Samples
+        int current_sample;
+
+        public Render(World world)
         {
             this.world = world;
-            pixels = new Color4[resolution.Y, resolution.X];
+            pixels = new Color4[world.resolution.Y, world.resolution.X];
+            pixels_internal = new Vector3[world.resolution.Y, world.resolution.X];
+            pixels_to_file = new Color4[world.resolution.Y, world.resolution.X];
         }
 
         public override void OnLoad()
@@ -62,6 +71,9 @@ namespace SimpleRecursiveRenderer
 
             // Creates the shader object
             shader = new RenderShader("render_shader.vert", "render_shader.frag");
+
+            // Creates the random number generator
+            random = new Random();
 
             // <OpenGL Initialisation>
             GL.ClearColor(Color4.Black);
@@ -128,9 +140,11 @@ namespace SimpleRecursiveRenderer
             Thread render_thread = new Thread(RenderImage);
             render_thread.Start();
 
-            // Load texture from file [TEMPORARY]
-            texture = Texture.LoadFromPixelArray(pixels);
-            texture.Use(TextureUnit.Texture0, pixels);
+            // Load texture from pixel array
+            texture = Texture.LoadFromPixelArray();
+
+            // Samples
+            current_sample = 0;
         }
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
@@ -206,6 +220,8 @@ namespace SimpleRecursiveRenderer
 
             ImGui.PopFont();
 
+            ImGui.Text("Samples: " + current_sample + "/" + world.samples);
+
             if (ImGui.Button("Save to file", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
             {
                 Console.WriteLine("TODO: Save Image");
@@ -244,15 +260,119 @@ namespace SimpleRecursiveRenderer
 
         void RenderImage()
         {
-            Random random = new Random();
-
-            for (int y = 0; y < pixels.GetLength(0); y++)
+            for (; current_sample < world.samples; current_sample++)
             {
-                for (int x = 0; x < pixels.GetLength(1); x++)
+                for (int y = 0; y < pixels.GetLength(0); y++)
                 {
-                    pixels[y, x] = new Color4((float)random.NextDouble(), (float)random.NextDouble(), (float)random.NextDouble(), 1.0f);
+                    for (int x = 0; x < pixels.GetLength(1); x++)
+                    {
+                        if (current_sample == 0)
+                        {
+                            pixels_internal[(pixels.GetLength(0) - 1) - y, x] = Vector3.Zero;
+                        }
+
+                        pixels[(pixels.GetLength(0) - 1) - y, x] = Color4.White;
+
+                        Vector3 pixel_vector = Ray.CalculatePixelVector(world.resolution, world.camera.FOV, new Vector2(x, y));
+
+                        Vector3 direction = (pixel_vector * Matrix3.CreateFromQuaternion(world.camera.rotation)).Normalized();
+
+                        Ray ray = new Ray(world.camera.position, direction);
+
+                        pixels_internal[(pixels.GetLength(0) - 1) - y, x] += Trace(ray);
+
+                        pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample+1));
+                    }
+                }
+
+                pixels_to_file = pixels;
+            }
+        }
+
+        Vector3 Trace(Ray ray)
+        {
+            Vector3 total_light = Vector3.Zero;
+            Vector3 ray_colour = Vector3.One;
+
+            for (int i = 0; i < world.bounces; i++)
+            {
+                Triangle excluding_face;
+                if (ray.hit)
+                {
+                    excluding_face = ray.hit_face;
+                }
+                else
+                {
+                    excluding_face = Triangle.Dummy();
+                }
+
+                ray.Cast(world.objects, excluding_face);
+
+                if (ray.hit)
+                {
+                    Material material = ray.hit_obj.material;
+
+                    bool is_specular = material.specular_p >= random.NextDouble();
+
+                    ray.position = ray.hit_position;
+
+                    ray.direction *= -1;
+
+                    int specular_multiplier = 1;
+
+                    if (Vector3.Dot(ray.hit_normal, ray.direction) < 0)
+                    {
+                        ray.hit_normal *= -1;
+                    }
+
+                    // Difuse and specular are essentially how shiny the object is
+                    Vector3 diffuse_direction = (ray.hit_normal + RandomDirection()).Normalized();
+                    Vector3 specular_direction = -(ray.direction - 2 * Vector3.Dot(ray.direction, ray.hit_normal) * ray.hit_normal).Normalized();
+
+                    // Mixes the diffuse and specular based on the smoothness
+                    ray.direction = Vector3.Lerp(diffuse_direction, specular_direction, material.smoothness * (is_specular ? 1 : 0));
+
+                    Vector3 light = Helper.ColourToVector(material.light_colour) * material.light_strength;
+                    total_light += light * ray_colour;
+
+                    ray_colour *= Vector3.Lerp(Helper.ColourToVector(material.colour), Helper.ColourToVector(material.specular_colour), is_specular ? 1 : 0);
+
+                    ray_colour *= 1 / MathHelper.Max(ray_colour.X, MathHelper.Max(ray_colour.Y, ray_colour.Z));
+                }
+                else
+                {
+                    if (i == 0)
+                    {
+                        total_light = Helper.ColourToVector(world.bgMaterial.colour);
+                    }
+                    else
+                    {
+                        Vector3 light = Helper.ColourToVector(world.bgMaterial.light_colour) * world.bgMaterial.light_strength;
+                        total_light += light * ray_colour;
+                    }
+
+                    break;
                 }
             }
+            return total_light;
+        }
+
+        Vector3 RandomDirection()
+        {
+            float x = RandomNormalDistribution();
+            float y = RandomNormalDistribution();
+            float z = RandomNormalDistribution();
+
+            return new Vector3(x, y, z).Normalized();
+        }
+
+        float RandomNormalDistribution()
+        {
+            float θ = 2 * float.Pi * (float)random.NextDouble();
+
+            float rho = (float)MathHelper.Sqrt(-2 * MathHelper.Log(random.NextDouble()));
+
+            return rho * (float)MathHelper.Cos(θ);
         }
 
         public override void Dispose()

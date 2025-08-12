@@ -40,9 +40,6 @@ namespace SimpleRecursiveRenderer
         Models.Object selected_object;
 
         // <Data for gui fields>
-        // World data
-        System.Numerics.Vector4 bgColour;
-
         // Object data
         Vector3 objPos;
         Vector3 objEuler;
@@ -52,6 +49,14 @@ namespace SimpleRecursiveRenderer
         Vector3 camPos;
         Vector3 camEuler;
         float camFOV;
+
+        // World data
+        System.Numerics.Vector4 bgColour;
+
+        // Render data
+        Vector2i resolution;
+        int samples;
+        int bounces;
         // </>
 
         // Camera orbit data
@@ -63,7 +68,7 @@ namespace SimpleRecursiveRenderer
         Quaternion viewRot;
 
         // General global data
-        bool mouse_clicked = false;
+        bool mouse_clicked;
 
         public Preview(World world)
         {
@@ -79,7 +84,7 @@ namespace SimpleRecursiveRenderer
             CreateRawData();
 
             // <OpenGL Initialisation>
-            GL.ClearColor(world.bgColour);
+            GL.ClearColor(world.bgMaterial.colour);
 
             // Creates the vertex buffer and array
             VertexBufferObject = GL.GenBuffer();
@@ -136,7 +141,7 @@ namespace SimpleRecursiveRenderer
 
             ImGui.Begin("Side Menu");
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
-            ImGui.SetWindowSize(new System.Numerics.Vector2(200, 400));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 450));
             ImGui.End();
 
             // <Fonts>
@@ -168,7 +173,7 @@ namespace SimpleRecursiveRenderer
             // Updates the vertices and faces raw data
             CreateRawData();
 
-            GL.ClearColor(world.bgColour);
+            GL.ClearColor(world.bgMaterial.colour);
 
             // Clears the colour buffers
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
@@ -250,24 +255,30 @@ namespace SimpleRecursiveRenderer
             ImGui.GetIO().AddInputCharacter((uint)e.Key);
         }
 
+
         public void InitialiseData()
         {
             // Sets the initial selected object
             selected_object = world.objects[0];
 
             // <Sets the initial data for gui fields>
-            // World data
-            bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgColour);
-
             // Object data
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
-            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
+            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.material.colour);
 
             // Camera data
             camPos = world.camera.position;
             camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
             camFOV = world.camera.FOV;
+
+            // World data
+            bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgMaterial.colour);
+
+            // Render data
+            resolution = world.resolution;
+            samples = world.samples;
+            bounces = world.bounces;
             // </>
 
             // Sets the initial camera orbit data
@@ -277,6 +288,9 @@ namespace SimpleRecursiveRenderer
             // Sets the initial preview camera data
             viewPos = world.camera.position;
             viewRot = world.camera.rotation;
+
+            // Mouse Clicked
+            mouse_clicked = false;
         }
 
         void CreateRawData()
@@ -292,9 +306,9 @@ namespace SimpleRecursiveRenderer
                 foreach (Triangle tri in obj.mesh.triangles)
                 {
                     // The colour of each face is slightly adjusted based on the normal so you can see the different faces
-                    float scaler = 0.3f * Helper.GetColourMagnitude(obj.colour);
+                    float scaler = 0.3f * Helper.GetColourMagnitude(obj.material.colour);
                     Vector3 n = Helper.NormaliseAndAbs(Vector3.Cross(obj.mesh.vertices[tri.v2] - obj.mesh.vertices[tri.v1], obj.mesh.vertices[tri.v3] - obj.mesh.vertices[tri.v1]));
-                    Color4 col = new Color4(obj.colour.R + scaler * n.X, obj.colour.G + scaler * n.Y, obj.colour.B + scaler * n.Z, obj.colour.A);
+                    Color4 col = new Color4(obj.material.colour.R + scaler * n.X, obj.material.colour.G + scaler * n.Y, obj.material.colour.B + scaler * n.Z, obj.material.colour.A);
 
                     // Adds the vertex data to the list
                     vert_list.AddRange(new[] { obj.mesh.vertices[tri.v1].X, obj.mesh.vertices[tri.v1].Y, obj.mesh.vertices[tri.v1].Z,
@@ -407,14 +421,18 @@ namespace SimpleRecursiveRenderer
 
         void ProcessGuiInput()
         {
-            world.bgColour = (Color4)Helper.SystemToOpenTKVector4(bgColour);
-
             selected_object.position = objPos;
             selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
-            selected_object.colour = (Color4)Helper.SystemToOpenTKVector4(objColour);
+            selected_object.material.colour = (Color4)Helper.SystemToOpenTKVector4(objColour);
 
             world.camera.position = camPos;
             world.camera.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(camEuler));
+
+            world.bgMaterial.colour = (Color4)Helper.SystemToOpenTKVector4(bgColour);
+
+            world.resolution = resolution;
+            world.samples = samples;
+            world.bounces = bounces;
         }
 
         void DrawGui()
@@ -463,7 +481,19 @@ namespace SimpleRecursiveRenderer
                     ImGui.DragFloat("Yaw", ref camEuler.Y, uiDragSpeed);
                     ImGui.DragFloat("Roll", ref camEuler.Z, uiDragSpeed);
 
-                    ImGui.DragFloat("FOV", ref camFOV, uiDragSpeed * 2);
+                    ImGui.Text("Field of View");
+                    ImGui.DragFloat("FOV", ref camFOV, uiDragSpeed * 2, 0.06f, 179.94f);
+
+                    if (ImGui.Button("Camera to view"))
+                    {
+                        camPos = viewPos;
+                        camEuler = Helper.RadiansToDegrees(viewRot.ToEulerAngles());
+                    }
+                    if (ImGui.Button("View to camera"))
+                    {
+                        viewPos = world.camera.position;
+                        viewRot = world.camera.rotation;
+                    }
 
                     ImGui.EndTabItem();
                 }
@@ -473,6 +503,15 @@ namespace SimpleRecursiveRenderer
                     ImGui.ColorEdit4("", ref bgColour);
 
                     ImGui.EndTabItem();
+                }
+                if (ImGui.BeginTabItem("Render"))
+                {
+                    ImGui.Text("Resolution");
+                    ImGui.DragInt("X", ref resolution.X, uiDragSpeed, 1, int.MaxValue);
+                    ImGui.DragInt("Y", ref resolution.Y, uiDragSpeed, 1, int.MaxValue);
+
+                    ImGui.DragInt("Samples", ref samples, uiDragSpeed, 1, int.MaxValue);
+                    ImGui.DragInt("Bounces", ref bounces, uiDragSpeed, 1, int.MaxValue);
                 }
                 ImGui.EndTabBar();
             }
@@ -488,6 +527,11 @@ namespace SimpleRecursiveRenderer
                 window.ToMainMenu();
 
                 return;
+            }
+
+            if (ImGui.Button("Save to file"))
+            {
+                Console.WriteLine("TODO: Save to file");
             }
 
             // Sets the position to start drawing
@@ -521,25 +565,15 @@ namespace SimpleRecursiveRenderer
 
         public Ray MouseRayCast(Vector2 click_pos)
         {
-            Vector3 pixel_vector = CalculatePixelVector(click_pos);
+            Vector3 pixel_vector = Ray.CalculatePixelVector(window_size, camFOV, click_pos);
 
             Vector3 direction = (pixel_vector * Matrix3.CreateFromQuaternion(viewRot)).Normalized();
 
             Ray ray = new Ray(viewPos, direction);
 
-            ray.Cast(world.objects);
+            ray.Cast(world.objects, Triangle.Dummy());
 
             return ray;
-        }
-
-        public Vector3 CalculatePixelVector(Vector2 click_pos)
-        {
-            float z = -window_size.Y / (2 * (float)MathHelper.Tan(MathHelper.DegreesToRadians(camFOV) / 2));
-
-            float x = click_pos.X - window_size.X / 2;
-            float y = window_size.Y / 2 - click_pos.Y;
-
-            return new Vector3(x, y, z);
         }
 
         void ReassignGui()
@@ -547,7 +581,7 @@ namespace SimpleRecursiveRenderer
             // Sets Gui inputs for Object to the data for the newly selected object
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
-            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
+            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.material.colour);
         }
 
         void FocusOnObject()

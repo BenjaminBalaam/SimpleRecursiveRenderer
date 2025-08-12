@@ -1,5 +1,6 @@
 ﻿using OpenTK.Audio.OpenAL;
 using OpenTK.Mathematics;
+using System.Drawing;
 
 namespace SimpleRecursiveRenderer
 {
@@ -46,6 +47,16 @@ namespace SimpleRecursiveRenderer
             }
 
             return result.ToArray();
+        }
+
+        public static Vector3 ColourToVector(Color4 colour)
+        {
+            return new Vector3(colour.R, colour.G, colour.B);
+        }
+
+        public static Color4 VectorToColour(Vector3 vector)
+        {
+            return new Color4(MathHelper.Clamp(vector.X, 0, 1), MathHelper.Clamp(vector.Y, 0, 1), MathHelper.Clamp(vector.Z, 0, 1), 1.0f);
         }
 
         public static Vector3 RemoveHomogeneity(Vector4 v)

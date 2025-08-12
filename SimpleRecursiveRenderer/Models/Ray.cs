@@ -7,8 +7,8 @@ namespace SimpleRecursiveRenderer.Models
 {
     public class Ray
     {
-        Vector3 position;
-        Vector3 direction;
+        public Vector3 position;
+        public Vector3 direction;
 
         public float hit_λ;
         public Object hit_obj;
@@ -23,8 +23,10 @@ namespace SimpleRecursiveRenderer.Models
             this.direction = direction;
         }
 
-        public bool Cast(Object[] colliders)
+        public bool Cast(Object[] colliders, Triangle excluding_face)
         {
+            hit = false;
+
             Mesh[] meshes = TransformVertices(colliders);
 
             hit_λ = float.MaxValue;
@@ -35,6 +37,8 @@ namespace SimpleRecursiveRenderer.Models
 
                 foreach (Triangle face in mesh.triangles)
                 {
+                    if (face == excluding_face) continue;
+
                     (bool in_point, Vector3 collision_pos, Vector3 n, float λ) = DoesRayHitTriangle(mesh.vertices[face.v1],
                                                                                                     mesh.vertices[face.v2],
                                                                                                     mesh.vertices[face.v3]);
@@ -114,6 +118,17 @@ namespace SimpleRecursiveRenderer.Models
             bool in_point = Vector3.Dot(n, Vector3.Cross(e0, v0)) >= 0 && Vector3.Dot(n, Vector3.Cross(e1, v1)) >= 0 && Vector3.Dot(n, Vector3.Cross(e2, v2)) >= 0;
 
             return (in_point, collision_pos, n, λ);
+        }
+
+        public static Vector3 CalculatePixelVector(Vector2i window_size, float camFOV, Vector2 screen_pos)
+        {
+            // This is effectively the distance between the camera screen and the camera focal point
+            float z = -window_size.Y / (2 * (float)MathHelper.Tan(MathHelper.DegreesToRadians(camFOV) / 2));
+
+            float x = screen_pos.X - window_size.X / 2;
+            float y = window_size.Y / 2 - screen_pos.Y;
+
+            return new Vector3(x, y, z);
         }
     }
 }

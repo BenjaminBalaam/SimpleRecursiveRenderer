@@ -1,4 +1,5 @@
 ﻿using OpenTK.Mathematics;
+using OpenTK.Windowing.Desktop;
 
 namespace SimpleRecursiveRenderer.Models
 {
@@ -56,6 +57,25 @@ namespace SimpleRecursiveRenderer.Models
                     new Vector3(-100f, 0f,  100f),
                     new Vector3( 100f, 0f, -100f),
                     new Vector3( 100f, 0f,  100f),
+                },
+                new Triangle[]
+                {
+                    new Triangle(0, 1, 2),
+                    new Triangle(1, 2, 3),
+                }
+            );
+        }
+
+        public static Mesh Plane()
+        {
+            // Plane with side length 4
+            return new Mesh(
+                new Vector3[]
+                {
+                    new Vector3(-2.0f, 0f, -2.0f),
+                    new Vector3(-2.0f, 0f,  2.0f),
+                    new Vector3( 2.0f, 0f, -2.0f),
+                    new Vector3( 2.0f, 0f,  2.0f),
                 },
                 new Triangle[]
                 {

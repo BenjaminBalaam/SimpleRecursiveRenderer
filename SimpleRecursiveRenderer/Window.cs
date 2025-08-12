@@ -431,6 +431,11 @@ namespace SimpleRecursiveRenderer
                 close_confirm_open = false;
 
                 close_once = false;
+
+                if (render is not null)
+                {
+                    render.rendering_paused = false;
+                }
             }
 
             ImGui.PopFont();

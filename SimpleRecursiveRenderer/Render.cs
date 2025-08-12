@@ -52,7 +52,8 @@ namespace SimpleRecursiveRenderer
         bool close_after;
         bool closing_program;
         bool saved;
-        object render_lock = new object();
+        public bool rendering_paused;
+        object render_lock;
 
         public Render(World world)
         {
@@ -164,12 +165,11 @@ namespace SimpleRecursiveRenderer
             mouse_can_scroll = false;
             file_browser_open = false;
             closing_program = false;
+            rendering_paused = false;
+            render_lock = new object();
 
             // Create and start rendering thread
             threads_close = false;
-
-            //Thread render_thread = new Thread(RenderImage);
-            //render_thread.Start();
 
             Thread[] threads = new Thread[Environment.ProcessorCount];
             for (int i = 0; i < threads.Length; i++)
@@ -297,6 +297,8 @@ namespace SimpleRecursiveRenderer
             if (ImGui.Button("Save to file", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
             {
                 file_browser_open = true;
+
+                rendering_paused = true;
             }
 
             if (file_browser_open)
@@ -317,6 +319,8 @@ namespace SimpleRecursiveRenderer
                     }
 
                     file_browser_open = false;
+
+                    rendering_paused = false;
 
                     if (close_after)
                     {
@@ -355,9 +359,19 @@ namespace SimpleRecursiveRenderer
                 }
             }
 
-            if (ImGui.Button("Stop rendering", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
+            string text;
+            if (!rendering_paused)
             {
-                threads_close = true;
+                text = "Pause rendering";
+            }
+            else
+            {
+                text = "Unpause rendering";
+            }
+
+            if (ImGui.Button(text, new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
+            {
+                rendering_paused = !rendering_paused;
             }
 
             ImGui.PopFont();
@@ -393,47 +407,15 @@ namespace SimpleRecursiveRenderer
             // Checks if OpenGL has any errors
             ImGuiController.CheckGLError("End of frame");
         }
-
-        //void RenderImage()
-        //{
-        //    for (; current_sample < world.samples; current_sample++)
-        //    {
-        //        for (int y = 0; y < pixels.GetLength(0); y++)
-        //        {
-        //            for (int x = 0; x < pixels.GetLength(1); x++)
-        //            {
-        //                if (threads_close)
-        //                {
-        //                    return;
-        //                }
-
-        //                if (current_sample == 0)
-        //                {
-        //                    pixels_internal[(pixels.GetLength(0) - 1) - y, x] = Vector3.Zero;
-        //                }
-
-        //                pixels[(pixels.GetLength(0) - 1) - y, x] = Color4.White;
-
-        //                Vector3 pixel_vector = Ray.CalculatePixelVector(world.resolution, world.camera.FOV, new Vector2(x, y));
-
-        //                Vector3 direction = (pixel_vector * Matrix3.CreateFromQuaternion(world.camera.rotation)).Normalized();
-
-        //                Ray ray = new Ray(world.camera.position, direction);
-
-        //                pixels_internal[(pixels.GetLength(0) - 1) - y, x] += Trace(ray);
-
-        //                pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample+1));
-        //            }
-        //        }
-
-        //        pixels_to_file = pixels;
-        //    }
-        //}
-
         void RenderingWorker()
         {
             while (!threads_close)
             {
+                if (rendering_paused)
+                {
+                    continue;
+                }
+
                 int x;
                 int y;
                 Ray ray;
@@ -600,6 +582,8 @@ namespace SimpleRecursiveRenderer
             if (!saved)
             {
                 window.close_confirm_open = true;
+
+                rendering_paused = true;
 
                 return false;
             }

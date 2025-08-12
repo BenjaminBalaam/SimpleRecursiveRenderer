@@ -3,9 +3,6 @@
 ### Bugs
 
 ### Needed Features
-- [ ] Multithreaded rendering
-- [ ] Outliner
-- [ ] Scale object
 - [ ] Reduced settings mode
 - [ ] Keyboard shortcuts
 

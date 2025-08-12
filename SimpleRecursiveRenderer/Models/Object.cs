@@ -7,7 +7,7 @@ namespace SimpleRecursiveRenderer.Models
     public class Object
     {
         public static Dictionary<string, Func<Object>> DefaultObjects = new Dictionary<string, Func<Object>>
-        { { "Cube", DefaultCube }, { "Plane", DefaultPlane } };
+        { { "Cube", DefaultCube }, { "Plane", DefaultPlane }, { "Sphere", DefaultSphere }, { "Lamp", DefaultLamp } };
 
         public Mesh mesh;
         public Vector3 position;
@@ -24,6 +24,19 @@ namespace SimpleRecursiveRenderer.Models
             this.scale = scale;
             this.material = material;
             this.name = name;
+        }
+
+        public Object Clone()
+        {
+            Mesh mesh = this.mesh;
+            Vector3 position = new Vector3(this.position);
+            Quaternion rotation = new Quaternion(this.rotation.X, this.rotation.Y, this.rotation.Z, this.rotation.W);
+            Vector3 scale = new Vector3(this.scale);
+            Material material = new Material(this.material.colour, this.material.smoothness, this.material.specular_colour, this.material.specular_p, this.material.light_colour, this.material.light_strength);
+            
+            string name = this.name + " Copy";
+
+            return new Object(mesh, position, rotation, scale, material, name);
         }
 
         public string ToSave()
@@ -127,7 +140,68 @@ namespace SimpleRecursiveRenderer.Models
         {
             return new Object(new Mesh(new Vector3[] { new Vector3(1, 0, 1), new Vector3(1, 0, -1), new Vector3(-1, 0, 1), new Vector3(-1, 0, -1) },
                 new Triangle[] { new Triangle(0, 1, 2), new Triangle(1, 2, 3) }),
-                Vector3.Zero, Quaternion.Identity, Vector3.One, Material.Diffuse(Color4.White), "Cube");
+                Vector3.Zero, Quaternion.Identity, Vector3.One, Material.Diffuse(Color4.White), "Plane");
+        }
+
+        public static Object DefaultSphere()
+        {
+            return new Object(new Mesh(new Vector3[] {
+                    new Vector3(0.000000f, -1.000000f, 0.000000f),
+                    new Vector3(0.723600f, -0.447215f, 0.525720f),
+                    new Vector3(-0.276385f, -0.447215f, 0.850640f),
+                    new Vector3(-0.894425f, -0.447215f, 0.000000f),
+                    new Vector3(-0.276385f, -0.447215f, -0.850640f),
+                    new Vector3(0.723600f, -0.447215f, -0.525720f),
+                    new Vector3(0.276385f, 0.447215f, 0.850640f),
+                    new Vector3(-0.723600f, 0.447215f, 0.525720f),
+                    new Vector3(-0.723600f, 0.447215f, -0.525720f),
+                    new Vector3(0.276385f, 0.447215f, -0.850640f),
+                    new Vector3(0.894425f, 0.447215f, 0.000000f),
+                    new Vector3(0.000000f, 1.000000f, 0.000000f),
+                }, new Triangle[] {
+                    new Triangle(0, 1, 2), new Triangle(1, 0, 5),
+                    new Triangle(0, 2, 3), new Triangle(0, 3, 4),
+                    new Triangle(0, 4, 5), new Triangle(1, 5, 10),
+                    new Triangle(2, 1, 6), new Triangle(3, 2, 7),
+                    new Triangle(4, 3, 8), new Triangle(5, 4, 9),
+                    new Triangle(1, 10, 6), new Triangle(2, 6, 7),
+                    new Triangle(3, 7, 8), new Triangle(4, 8, 9),
+                    new Triangle(5, 9, 10), new Triangle(6, 10, 11),
+                    new Triangle(7, 6, 11), new Triangle(8, 7, 11),
+                    new Triangle(9, 8, 11), new Triangle(10, 9, 11),
+                }), Vector3.Zero, Quaternion.Identity, Vector3.One, Material.Diffuse(Color4.White), "Sphere");
+        }
+
+        public static Object DefaultLamp()
+        {
+            return new Object(new Mesh(
+                new Vector3[]
+                {
+                    new Vector3(-0.05f, -0.05f, -0.05f),
+                    new Vector3( 0.05f, -0.05f, -0.05f),
+                    new Vector3(-0.05f,  0.05f, -0.05f), 
+                    new Vector3( 0.05f,  0.05f, -0.05f),
+                    new Vector3(-0.05f, -0.05f,  0.05f),
+                    new Vector3( 0.05f, -0.05f,  0.05f),
+                    new Vector3(-0.05f,  0.05f,  0.05f),
+                    new Vector3( 0.05f,  0.05f,  0.05f),
+                },
+                new Triangle[]
+                {
+                    new Triangle(0, 1, 2),
+                    new Triangle(1, 2, 3),
+                    new Triangle(0, 1, 4),
+                    new Triangle(1, 4, 5),
+                    new Triangle(0, 2, 4),
+                    new Triangle(2, 4, 6),
+                    new Triangle(1, 3, 5),
+                    new Triangle(3, 5, 7),
+                    new Triangle(2, 3, 6),
+                    new Triangle(3, 6, 7),
+                    new Triangle(4, 5, 6),
+                    new Triangle(5, 6, 7),
+                }
+            ), Vector3.Zero, Quaternion.Identity, Vector3.One, Material.Light(Color4.White), "Lamp");
         }
     }
 }

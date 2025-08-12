@@ -7,6 +7,7 @@ using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
 using System.ComponentModel;
 using System.Reflection;
+using System.Text;
 
 namespace SimpleRecursiveRenderer
 {
@@ -153,7 +154,7 @@ namespace SimpleRecursiveRenderer
 
             ImGui.Begin("Side Menu", ImGuiWindowFlags.NoSavedSettings);
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
-            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 580));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 600));
             ImGui.End();
             ImGui.Begin("Save Project", ImGuiWindowFlags.NoSavedSettings);
             ImGui.SetWindowPos(new System.Numerics.Vector2(300, 0));
@@ -578,11 +579,16 @@ namespace SimpleRecursiveRenderer
                         FocusOnObject();
                     }
 
+                    if (ImGui.Button("Duplicate Object"))
+                    {
+                        world.AddObject(selected_object.Clone());
+                    }
+
                     if (ImGui.Button("Delete Object") && world.objects.Length > 1)
                     {
                         world.RemoveObject(selected_object);
 
-                        selected_object = world.objects[0];
+                        selected_object = world.objects[world.objects.Length - 1];
 
                         ReassignGui();
                     }
@@ -800,6 +806,55 @@ namespace SimpleRecursiveRenderer
 
             ImGui.End();
 
+            ImGui.Begin("Outliner", windowFlags | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove);
+
+            ImGui.SetWindowPos(new System.Numerics.Vector2(window_size.X - 200, 0));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(200, 300));
+
+            ImGui.Text("Outliner");
+
+            ImGui.Separator();
+
+            for (int i = 0; i < world.objects.Length; i++)
+            {
+                ImGui.PushItemWidth((200 - 2 * ImGui.GetStyle().ItemSpacing.X) / 2);
+
+                System.Numerics.Vector2 pos = ImGui.GetCursorPos();
+
+                string temp = world.objects[i].name;
+                ImGui.InputText("##InputText" + i, ref temp, 200);
+                world.objects[i].name = temp;
+
+                ImGui.SameLine();
+                ImGui.SetCursorPosX(pos.X + (200 - 2 * ImGui.GetStyle().ItemSpacing.X) / 2);
+
+                if (world.objects[i] == selected_object)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, new System.Numerics.Vector4(0.3f, 0.3f, 0.3f, 1.0f));
+                    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new System.Numerics.Vector4(0.3f, 0.3f, 0.3f, 1.0f));
+                    ImGui.PushStyleColor(ImGuiCol.ButtonActive, new System.Numerics.Vector4(0.3f, 0.3f, 0.3f, 1.0f));
+                }
+
+                float height = ImGui.CalcTextSize("Outliner").Y + 2 * ImGui.GetStyle().FramePadding.Y;
+
+                if (ImGui.Button("##Button" + i, new System.Numerics.Vector2((200 - 2 * ImGui.GetStyle().ItemSpacing.X) / 2, height)))
+                {
+                    selected_object = world.objects[i];
+                    ReassignGui();
+                }
+
+                if (world.objects[i] == selected_object)
+                {
+                    ImGui.PopStyleColor();
+                    ImGui.PopStyleColor();
+                    ImGui.PopStyleColor();
+                }
+
+                ImGui.PopItemWidth();
+            }
+
+            ImGui.End();
+
             // Draws the close without saving window if necessary
             if (window.close_confirm_open)
             {
@@ -863,6 +918,7 @@ namespace SimpleRecursiveRenderer
             // Sets Gui inputs for Object to the data for the newly selected object
             objPos = selected_object.position;
             objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
+            objScale = selected_object.scale;
         }
 
         void FocusOnObject()

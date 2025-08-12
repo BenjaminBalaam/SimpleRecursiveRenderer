@@ -119,5 +119,10 @@ namespace SimpleRecursiveRenderer.Models
         {
             return new Material(colour, 0, Color4.Black, 0, Color4.Black, 0);
         }
+
+        public static Material Light(Color4 colour)
+        {
+            return new Material(colour, 0, Color4.Black, 0, colour, 10.0f);
+        }
     }
 }

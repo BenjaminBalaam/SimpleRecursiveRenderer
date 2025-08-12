@@ -14,7 +14,8 @@ namespace SimpleRecursiveRenderer
                         Mesh.DefaultCube(),
                         new Vector3(0.0f, 0.0f, 0.0f),
                         new Quaternion(0.0f, 0.0f, 0.0f),
-                        new Color4(0.0f, 1.0f, 0.0f, 1.0f)
+                        new Color4(0.0f, 1.0f, 0.0f, 1.0f),
+                        "Cube"
                 )
             },
             new Camera(new Vector3(0.0f, 2.0f, 3.0f), new Quaternion(0.0f, 0.0f, 0.0f))

@@ -29,38 +29,20 @@ namespace SimpleRecursiveRenderer
 
         Shader shader;
 
+        SimpleRecursiveRenderer.Models.Object selected_object;
+
         Vector3 objPos = Vector3.Zero;
         Vector3 objEuler = Vector3.Zero;
+        System.Numerics.Vector4 objColour = System.Numerics.Vector4.Zero;
 
         Vector3 camPos = Vector3.Zero;
         Vector3 camEuler = Vector3.Zero;
 
+        System.Numerics.Vector4 bgColour = System.Numerics.Vector4.Zero;
+
         public Window(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
         {
             this.world = world;
-
-            //List<float> vert_list = new List<float>();
-            //List<uint> tris_list = new List<uint>();
-
-            //foreach (Models.Object obj in this.world.objects )
-            //{
-            //    Matrix4 transform = Matrix4.CreateTranslation(obj.position) * Matrix4.CreateFromQuaternion(obj.rotation);
-
-            //    foreach (Vector3 vert in obj.mesh.vertices)
-            //    {
-            //        vert_list.AddRange(new [] { vert.X, vert.Y, vert.Z });
-            //        vert_list.AddRange(new [] { obj.colour.R, obj.colour.G, obj.colour.B, obj.colour.A });
-            //        vert_list.AddRange(Helper.Matrix4ToArray(transform));
-            //    }
-
-            //    foreach (Triangle tri in obj.mesh.triangles)
-            //    {
-            //        tris_list.AddRange(new[] { tri.v1, tri.v2, tri.v3 });
-            //    }
-            //}
-
-            //vertices = vert_list.ToArray();
-            //indices = tris_list.ToArray();
         }
 
         protected override void OnLoad()
@@ -114,11 +96,16 @@ namespace SimpleRecursiveRenderer
 
             //CursorState = CursorState.Grabbed;
 
-            objPos = world.objects[0].position;
-            objEuler = Helper.RadiansToDegrees(world.objects[0].rotation.ToEulerAngles());
+            selected_object = world.objects[0];
+
+            objPos = selected_object.position;
+            objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
+            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
 
             camPos = world.camera.position;
             camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
+
+            bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgColour);
         }
 
         protected override void OnUpdateFrame(FrameEventArgs e)
@@ -126,6 +113,8 @@ namespace SimpleRecursiveRenderer
             base.OnUpdateFrame(e);
 
             ProccessWorld();
+
+            GL.ClearColor(world.bgColour);
 
             GL.BindBuffer(BufferTarget.ArrayBuffer, VertexBufferObject);
             GL.BufferData(BufferTarget.ArrayBuffer, vertices.Length * sizeof(float), vertices, BufferUsageHint.DynamicDraw);
@@ -171,6 +160,8 @@ namespace SimpleRecursiveRenderer
             {
                 if (ImGui.BeginTabItem("Object"))
                 {
+                    ImGui.Text(selected_object.name);
+
                     ImGui.Text("Position");
                     ImGui.DragFloat("X: ", ref objPos.X, uiDragSpeed);
                     ImGui.DragFloat("Y: ", ref objPos.Y, uiDragSpeed);
@@ -181,8 +172,12 @@ namespace SimpleRecursiveRenderer
                     ImGui.DragFloat("Yaw: ", ref objEuler.Y, uiDragSpeed);
                     ImGui.DragFloat("Roll: ", ref objEuler.Z, uiDragSpeed);
 
-                    world.objects[0].position = objPos;
-                    world.objects[0].rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
+                    selected_object.position = objPos;
+                    selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
+
+                    ImGui.ColorEdit4("Colour: ", ref objColour);
+
+                    selected_object.colour = (Color4)Helper.SystemToOpenTKVector4(objColour);
 
                     ImGui.EndTabItem();
                 }
@@ -205,6 +200,9 @@ namespace SimpleRecursiveRenderer
                 }
                 if (ImGui.BeginTabItem("World"))
                 {
+                    ImGui.ColorEdit4("Colour: ", ref bgColour);
+
+                    world.bgColour = (Color4)Helper.SystemToOpenTKVector4(bgColour);
                     ImGui.EndTabItem();
                 }
                 ImGui.EndTabBar();

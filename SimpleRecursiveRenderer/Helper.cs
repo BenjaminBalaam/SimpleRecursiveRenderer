@@ -36,5 +36,15 @@ namespace SimpleRecursiveRenderer
 
             return radians;
         }
+
+        public static System.Numerics.Vector4 OpenTKToSystemVector4(Vector4 v)
+        {
+            return new System.Numerics.Vector4(v.X, v.Y, v.Z, v.W);
+        }
+
+        public static Vector4 SystemToOpenTKVector4(System.Numerics.Vector4 v)
+        {
+            return new Vector4(v.X, v.Y, v.Z, v.W);
+        }
     }
 }

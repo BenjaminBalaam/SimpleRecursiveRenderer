@@ -34,7 +34,6 @@ namespace SimpleRecursiveRenderer
             // Sets ImGui flags and settings
             windowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings;
             ImGui.GetStyle().WindowRounding = 0.0f;
-            // </>
 
             // <Fonts>
             small_font = io.Fonts.AddFontFromFileTTF(@"ProggySquare.ttf", 30);
@@ -43,15 +42,13 @@ namespace SimpleRecursiveRenderer
             // Reloads font textures for new fonts
             GuiController.CreateDeviceResources();
             // </>
+
+            // </>
         }
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
         {
-            if (keyboardState.IsKeyDown(Keys.Escape))
-            {
-                Close();
-            }
-
+            // Updates the ImGui IO state
             GuiController.Update(window, (float)e.Time);
         }
 
@@ -62,36 +59,7 @@ namespace SimpleRecursiveRenderer
             // Clears the colour buffers
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
-            ImGui.Begin("Main Menu", windowFlags);
-
-            ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
-            ImGui.SetWindowSize(new System.Numerics.Vector2(window_size.X, window_size.Y));
-            ImGui.GetStyle().ItemSpacing = new System.Numerics.Vector2(10, 10);
-            ImGui.PushFont(small_font);
-
-            ImGui.PushFont(big_font);
-            CreateText("Simple Recursive Renderer", 2f);
-            ImGui.PopFont();
-
-            if (CreateButton("New Scene", 0f))
-            {
-                GuiController.Dispose();
-
-                window.ToPreview();
-
-                return;
-            }
-            CreateButton("Load Scene", -1f);
-            CreateButton("Exit", -2f);
-
-            ImGui.PopFont();
-
-            ImGui.End();
-
-            GuiController.Render();
-
-            // Checks if OpenGL has any errors
-            ImGuiController.CheckGLError("End of frame");
+            DrawGui();
 
             SwapBuffers();
         }
@@ -124,28 +92,86 @@ namespace SimpleRecursiveRenderer
             ImGui.GetIO().AddInputCharacter((uint)e.Key);
         }
 
-        public override void OnUnload()
+        void DrawGui()
         {
-            GuiController.Dispose();
+            // Creates the window
+            ImGui.Begin("Main Menu", windowFlags);
+
+            ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
+            ImGui.SetWindowSize(new System.Numerics.Vector2(window_size.X, window_size.Y));
+            ImGui.GetStyle().ItemSpacing = new System.Numerics.Vector2(10, 10);
+
+            // Everything until the font is popped will use the small font
+            ImGui.PushFont(small_font);
+
+            // Everything until the font is popped will use the big font
+            ImGui.PushFont(big_font);
+            CreateText("Simple Recursive Renderer", 2.0f);
+            ImGui.PopFont();
+
+            if (CreateButton("New Scene", 0.0f))
+            {
+                // Close the mode
+                Dispose();
+
+                // Move to the preview mode
+                window.NewScene();
+
+                return;
+            }
+
+            if (CreateButton("Load Scene", -1.0f))
+            {
+                Console.WriteLine("TODO: Load Scene");
+            }
+
+            if (CreateButton("Exit", -2.0f))
+            {
+                Close();
+            }
+
+            ImGui.PopFont();
+
+            ImGui.End();
+
+            GuiController.Render();
+
+            // Checks if OpenGL has any errors
+            ImGuiController.CheckGLError("End of frame");
         }
 
         bool CreateButton(string name, float line=0)
         {
             float padding_y = 20;
 
+            // Calculates the size of the button
             float size_x = 500;
             float size_y = ImGui.CalcTextSize(name).Y + padding_y * 2;
 
+            // Sets the position to start drawing
             ImGui.SetCursorPosX((window_size.X - (size_x)) / 2);
             ImGui.SetCursorPosY((window_size.Y - (size_y + ImGui.GetStyle().ItemSpacing.Y * 2) * (1 + 2*line)) / 2);
+
             return ImGui.Button(name, new System.Numerics.Vector2(size_x, size_y));
         }
 
         void CreateText(string name, float line=0)
         {
-            ImGui.SetCursorPosX((window_size.X - (ImGui.CalcTextSize(name).X + ImGui.GetStyle().ItemSpacing.X * 2)) / 2);
-            ImGui.SetCursorPosY((window_size.Y - (ImGui.CalcTextSize(name).Y + ImGui.GetStyle().ItemSpacing.Y * 2) * (1 + 2*line)) / 2);
+            // Calculates the size of the text
+            float size_x = ImGui.CalcTextSize(name).X;
+            float size_y = ImGui.CalcTextSize(name).Y;
+
+            // Sets the position to start drawing
+            ImGui.SetCursorPosX((window_size.X - (size_x + ImGui.GetStyle().ItemSpacing.X * 2)) / 2);
+            ImGui.SetCursorPosY((window_size.Y - (size_y + ImGui.GetStyle().ItemSpacing.Y * 2) * (1 + 2*line)) / 2);
+
             ImGui.Text(name);
+        }
+
+        public override void Dispose()
+        {
+            // The gui must be deleted before the Menu is closed
+            GuiController.Dispose();
         }
     }
 }

@@ -33,6 +33,6 @@ namespace SimpleRecursiveRenderer.Models
 
         public abstract void OnKeyDown(KeyboardKeyEventArgs e);
 
-        public abstract void OnUnload();
+        public abstract void Dispose();
     }
 }

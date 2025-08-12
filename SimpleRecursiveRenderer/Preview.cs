@@ -222,8 +222,6 @@ namespace SimpleRecursiveRenderer
 
         public override void OnResize(ResizeEventArgs e)
         {
-            Console.WriteLine(e.Width + " " + e.Height);
-
             // Sets the size of the OpenGL viewport
             GL.Viewport(0, 0, e.Width, e.Height);
 
@@ -250,14 +248,6 @@ namespace SimpleRecursiveRenderer
         {
             // Tell ImGui a key has been pressed
             ImGui.GetIO().AddInputCharacter((uint)e.Key);
-        }
-
-        public override void OnUnload()
-        {
-            GuiController.Dispose();
-
-            // The shader must be deleted before the Preview is closed
-            shader.Dispose();
         }
 
         public void InitialiseData()
@@ -413,13 +403,7 @@ namespace SimpleRecursiveRenderer
 
         void ProcessKeyboardInput(KeyboardState keyboardState)
         {
-            KeyboardState input = keyboardState;
 
-            // If the user pressed escape, quit the program
-            if (input.IsKeyDown(Keys.Escape))
-            {
-                Close();
-            }
         }
 
         void ProcessGuiInput()
@@ -439,6 +423,7 @@ namespace SimpleRecursiveRenderer
             // Creates the window
             ImGui.Begin("Side Menu", windowFlags);
 
+            // Everything until the font is popped will use the small font
             ImGui.PushFont(small_font);
 
             // Creates a tab bar where the user can select different tabs
@@ -493,6 +478,32 @@ namespace SimpleRecursiveRenderer
                 ImGui.EndTabBar();
             }
 
+            ImGui.Separator();
+
+            if (ImGui.Button("Return to Main Menu"))
+            {
+                // Close the mode
+                Dispose();
+
+                // Move to the menu
+                window.ToMainMenu();
+
+                return;
+            }
+
+            // Sets the position to start drawing
+            ImGui.SetCursorPosY(ImGui.GetWindowSize().Y - (50 + ImGui.GetStyle().ItemSpacing.Y * 2));
+
+            // Everything until the font is popped will use the big font
+            ImGui.PushFont(big_font);
+
+            if (ImGui.Button("RENDER", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
+            {
+                Console.WriteLine("TODO: RENDER");
+            }
+
+            ImGui.PopFont();
+
             ImGui.PopFont();
 
             ImGui.End();
@@ -529,6 +540,15 @@ namespace SimpleRecursiveRenderer
             orbitFocus = selected_object.position;
 
             viewPos = orbitFocus + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
+        }
+
+        public override void Dispose()
+        {
+            // The gui must be deleted before the Preview is closed
+            GuiController.Dispose();
+
+            // The shader must be deleted before the Preview is closed
+            shader.Dispose();
         }
     }
 }

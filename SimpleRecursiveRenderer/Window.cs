@@ -24,11 +24,11 @@ namespace SimpleRecursiveRenderer
         {
             base.OnLoad();
 
-            //ToPreview();
-
+            // Creates the menu
             menu = new Menu();
             current_mode = menu;
 
+            // Sets menu data
             menu.window = this;
             menu.Close = Close;
             menu.SwapBuffers = SwapBuffers;
@@ -53,12 +53,6 @@ namespace SimpleRecursiveRenderer
         protected override void OnRenderFrame(FrameEventArgs e)
         {
             base.OnRenderFrame(e);
-
-            // Is the window unfocused
-            if (!IsFocused)
-            {
-                return;
-            }
 
             current_mode.OnRenderFrame(e);
         }
@@ -96,22 +90,40 @@ namespace SimpleRecursiveRenderer
         {
             base.OnUnload();
 
-            current_mode.OnUnload();
+            current_mode.Dispose();
         }
 
-        public void ToPreview()
+        public void NewScene()
         {
+            // Creates a new world
             World world = CreateNewWorld();
 
+            // Creates the preview
             preview = new Preview(world);
             current_mode = preview;
 
+            // Sets preview data
             preview.window = this;
             preview.Close = Close;
             preview.SwapBuffers = SwapBuffers;
             preview.window_size = ClientSize;
 
             preview.OnLoad();
+        }
+
+        public void ToMainMenu()
+        {
+            // Creates the menu
+            menu = new Menu();
+            current_mode = menu;
+
+            // Sets menu data
+            menu.window = this;
+            menu.Close = Close;
+            menu.SwapBuffers = SwapBuffers;
+            menu.window_size = ClientSize;
+
+            menu.OnLoad();
         }
 
         World CreateNewWorld()

@@ -120,6 +120,21 @@ namespace SimpleRecursiveRenderer
             preview.OnLoad();
         }
 
+        public void LoadScene(World world)
+        {
+            // Creates the preview
+            preview = new Preview(world);
+            current_mode = preview;
+
+            // Sets preview data
+            preview.window = this;
+            preview.Close = Close;
+            preview.SwapBuffers = SwapBuffers;
+            preview.window_size = ClientSize;
+
+            preview.OnLoad();
+        }
+
         public void ToMainMenu()
         {
             // Creates the menu

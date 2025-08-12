@@ -17,8 +17,13 @@ namespace SimpleRecursiveRenderer
         ImGuiWindowFlags windowFlags;
 
         // Fonts
+        ImFontPtr tiny_font;
         ImFontPtr small_font;
         ImFontPtr big_font;
+
+        // General global data
+        bool mouse_can_scroll;
+        bool file_browser_open;
 
         public override void OnLoad()
         {
@@ -36,6 +41,7 @@ namespace SimpleRecursiveRenderer
             ImGui.GetStyle().WindowRounding = 0.0f;
 
             // <Fonts>
+            tiny_font = io.Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 15);
             small_font = io.Fonts.AddFontFromFileTTF(@"Forque.ttf", 50);
             big_font = io.Fonts.AddFontFromFileTTF(@"Forque.ttf", 90);
 
@@ -44,6 +50,10 @@ namespace SimpleRecursiveRenderer
             // </>
 
             // </>
+
+            // General global data
+            mouse_can_scroll = false;
+            file_browser_open = false;
         }
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
@@ -88,7 +98,16 @@ namespace SimpleRecursiveRenderer
 
         public override void OnMouseWheel(MouseWheelEventArgs e)
         {
-            
+            ImGui.GetIO().AddMouseWheelEvent(e.OffsetX, e.OffsetY);
+
+            if (ImGui.GetIO().WantCaptureMouse)
+            {
+                mouse_can_scroll = false;
+
+                return;
+            }
+
+            mouse_can_scroll = true;
         }
 
         public override void OnKeyDown(KeyboardKeyEventArgs e)
@@ -127,7 +146,39 @@ namespace SimpleRecursiveRenderer
 
             if (CreateButton("Load Scene", -1.0f))
             {
-                Console.WriteLine("TODO: Load Scene");
+                file_browser_open = true;
+            }
+
+            if (file_browser_open)
+            {
+                ImGui.PushFont(tiny_font);
+
+                ImGui.Begin("Load Project", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+
+                ImGui.SetWindowPos(new System.Numerics.Vector2(20, 20));
+                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
+
+                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "Open", ".srr");
+
+                if (browser.Draw())
+                {
+                    if (browser.result)
+                    {
+                        LoadProject(browser.SelectedFile);
+
+                        FileBrowser.RemoveFilePicker(browser);
+
+                        file_browser_open = false;
+
+                        return;
+                    }
+
+                    file_browser_open = false;
+                }
+
+                ImGui.End();
+
+                ImGui.PopFont();
             }
 
             if (CreateButton("Exit", -2.0f))
@@ -171,6 +222,24 @@ namespace SimpleRecursiveRenderer
             ImGui.SetCursorPosY((window_size.Y - (size_y + ImGui.GetStyle().ItemSpacing.Y * 2) * (1 + 2*line)) / 2);
 
             ImGui.Text(name);
+        }
+
+        void LoadProject(string path)
+        {
+            using (StreamReader file = new StreamReader(path))
+            {
+                string text = file.ReadToEnd();
+
+                World world = World.FromLoad(text);
+
+                // Close the mode
+                Dispose();
+
+                // Move to the preview mode
+                window.LoadScene(world);
+
+                return;
+            }
         }
 
         public override void Dispose()

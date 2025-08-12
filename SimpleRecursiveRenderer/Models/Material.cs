@@ -57,6 +57,40 @@ namespace SimpleRecursiveRenderer.Models
                  + light_colour.R + "," + light_colour.G + "," + light_colour.B + "," + light_colour.A + " " + light_strength;
         }
 
+        public static Material FromLoad(string text)
+        {
+            string[] parts = text.Split(" ");
+
+            int i = 0;
+
+            string[] b1 = parts[i].Split(",");
+            Color4 new_colour = new Color4(float.Parse(b1[0]), float.Parse(b1[1]), float.Parse(b1[2]), float.Parse(b1[3]));
+
+            i++;
+
+            float new_smoothness = float.Parse(parts[i]);
+
+            i++;
+
+            string[] b2 = parts[i].Split(",");
+            Color4 new_specular_colour = new Color4(float.Parse(b2[0]), float.Parse(b2[1]), float.Parse(b2[2]), float.Parse(b2[3]));
+
+            i++;
+
+            float new_specular_p = float.Parse(parts[i]);
+
+            i++;
+
+            string[] b3 = parts[i].Split(",");
+            Color4 new_light_colour = new Color4(float.Parse(b3[0]), float.Parse(b3[1]), float.Parse(b3[2]), float.Parse(b3[3]));
+
+            i++;
+
+            float new_light_strength = float.Parse(parts[i]);
+
+            return new Material(new_colour, new_smoothness, new_specular_colour, new_specular_p, new_light_colour, new_light_strength);
+        }
+
         public static Material Background()
         {
             return new Material(Color4.Black, 0, Color4.Black, 0, Color4.White, 0.1f);

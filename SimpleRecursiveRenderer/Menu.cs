@@ -166,7 +166,7 @@ namespace SimpleRecursiveRenderer
         void DrawGui()
         {
             // Creates the window
-            ImGui.Begin("Main Menu", windowFlags);
+            ImGui.Begin("Main Menu", windowFlags | ImGuiWindowFlags.NoBringToFrontOnFocus);
 
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
             ImGui.SetWindowSize(new System.Numerics.Vector2(window_size.X, window_size.Y));
@@ -236,6 +236,35 @@ namespace SimpleRecursiveRenderer
             {
                 Close();
             }
+
+            ImGui.End();
+
+            ImGui.Begin("Accessibility", windowFlags);
+
+            ImGui.SetWindowPos(new System.Numerics.Vector2(0, window_size.Y - 250));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(250, 250));
+
+            ImGui.PushFont(small_font);
+
+            ImGui.Text("Accessibility");
+
+            ImGui.PopFont();
+
+            ImGui.PushFont(tiny_font);
+
+            ImGui.TextWrapped("M - Move Object\n" +
+                "R - Rotate Object\n" +
+                "S - Scale Object\n" +
+                "X - Do action on X-Axis\n" +
+                "Y - Do action on Y-Axis\n" +
+                "Z - Do action on Z-Axis\n" +
+                "F5 - Render Image\n" +
+                "Delete - Delete Object\n" +
+                "Ctrl + D - Duplicate Object\n" +
+                "Tab - Select next button\n" +
+                "Ctrl + Tab - Change UI window");
+
+            ImGui.PopFont();
 
             ImGui.End();
 

@@ -495,7 +495,7 @@ namespace SimpleRecursiveRenderer
 
                     pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample + 1));
 
-                    //pixels[(pixels.GetLength(0) - 1) - y, x] = BlurKernel(0, pixels_internal, x, y);
+                    // pixels[(pixels.GetLength(0) - 1) - y, x] = BlurKernel(1, pixels_internal, x, y);
 
                     if (!threads_close)
                     {
@@ -544,9 +544,6 @@ namespace SimpleRecursiveRenderer
                 {
                     Material material = ray.hit_obj.material;
 
-                    if (ray.hit_obj.name == "Floor")
-                        ;
-
                     bool is_specular = material.specular_p >= random.NextDouble();
 
                     ray.position = ray.hit_position;
@@ -574,10 +571,12 @@ namespace SimpleRecursiveRenderer
 
                     float max = MathHelper.Max(ray_colour.X, MathHelper.Max(ray_colour.Y, ray_colour.Z));
 
-                    if (max != 0)
+                    if (random.NextDouble() >= max)
                     {
-                        ray_colour *= 1 / max;
+                        break;
                     }
+
+                    ray_colour *= 1 / max;
                 }
                 else
                 {
@@ -679,9 +678,9 @@ namespace SimpleRecursiveRenderer
 
         Color4 BlurKernel(int kernel_size, Vector3[,] pixels, int x, int y)
         {
-            int count = 5;
+            int count = 3;
 
-            Vector3 total = 5 * pixels[(pixels.GetLength(0) - 1) - y, x] / (current_sample + 1);
+            Vector3 total = 3 * pixels[(pixels.GetLength(0) - 1) - y, x] / (current_sample + 1);
 
             for (int i = -kernel_size; i < kernel_size + 1; i++)
             {
@@ -692,12 +691,9 @@ namespace SimpleRecursiveRenderer
                         continue;
                     }
 
-                    if (pixels[(pixels.GetLength(0) - 1) - (y + i), (x + j)] != Vector3.Zero)
-                    {
                         count++;
 
                         total += pixels[(pixels.GetLength(0) - 1) - (y + i), (x + j)] / (current_sample + 1);
-                    }
                 }
             }
 

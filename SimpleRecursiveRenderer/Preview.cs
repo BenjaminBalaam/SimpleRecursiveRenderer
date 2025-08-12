@@ -232,20 +232,6 @@ namespace SimpleRecursiveRenderer
             GuiController.WindowResized(ClientSize.X, ClientSize.Y);
         }
 
-        protected override void OnUnload()
-        {
-            base.OnUnload();
-
-            // The shader must be deleted before the Preview is closed
-            shader.Dispose();
-        }
-
-        protected override void OnKeyDown(KeyboardKeyEventArgs e)
-        {
-            // Tell ImGui a key has been pressed
-            ImGui.GetIO().AddInputCharacter((uint)e.Key);
-        }
-
         protected override void OnMouseDown(MouseButtonEventArgs e)
         {
             // Make sure clicks do not persist through the Gui
@@ -260,6 +246,20 @@ namespace SimpleRecursiveRenderer
         protected override void OnMouseUp(MouseButtonEventArgs e)
         {
             mouse_clicked = false;
+        }
+
+        protected override void OnKeyDown(KeyboardKeyEventArgs e)
+        {
+            // Tell ImGui a key has been pressed
+            ImGui.GetIO().AddInputCharacter((uint)e.Key);
+        }
+
+        protected override void OnUnload()
+        {
+            base.OnUnload();
+
+            // The shader must be deleted before the Preview is closed
+            shader.Dispose();
         }
 
         public void InitialiseData()
@@ -289,14 +289,6 @@ namespace SimpleRecursiveRenderer
             // Sets the initial preview camera data
             viewPos = world.camera.position;
             viewRot = world.camera.rotation;
-        }
-
-        void ReassignGui()
-        {
-            // Sets Gui inputs for Object to the data for the newly selected object
-            objPos = selected_object.position;
-            objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
-            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
         }
 
         void CreateRawData()
@@ -371,19 +363,7 @@ namespace SimpleRecursiveRenderer
             raw_face_data = face_list.ToArray();
         }
 
-        public Ray MouseRayCast(Vector2 click_pos)
-        {
-            Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, -1), Vector3.UnitZ);
-
-            Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
-            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(camFOV), (float)window_size.X / (float)window_size.Y, 0.1f, 1000.0f);
-
-            ray.Cast(world.objects, view, projection, viewRot);
-
-            return ray;
-    }
-
-    void ProcessMouseInput()
+        void ProcessMouseInput()
         {
             if (MouseState.ScrollDelta.Y != 0)
             {
@@ -442,6 +422,18 @@ namespace SimpleRecursiveRenderer
             {
                 Close();
             }
+        }
+
+        void ProcessGuiInput()
+        {
+            world.bgColour = (Color4)Helper.SystemToOpenTKVector4(bgColour);
+
+            selected_object.position = objPos;
+            selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
+            selected_object.colour = (Color4)Helper.SystemToOpenTKVector4(objColour);
+
+            world.camera.position = camPos;
+            world.camera.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(camEuler));
         }
 
         void DrawGui()
@@ -508,16 +500,24 @@ namespace SimpleRecursiveRenderer
             ImGuiController.CheckGLError("End of frame");
         }
 
-        void ProcessGuiInput()
+        public Ray MouseRayCast(Vector2 click_pos)
         {
-            world.bgColour = (Color4)Helper.SystemToOpenTKVector4(bgColour);
+            Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, -1), Vector3.UnitZ);
 
-            selected_object.position = objPos;
-            selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
-            selected_object.colour = (Color4)Helper.SystemToOpenTKVector4(objColour);
+            Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
+            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(camFOV), (float)window_size.X / (float)window_size.Y, 0.1f, 1000.0f);
 
-            world.camera.position = camPos;
-            world.camera.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(camEuler));
+            ray.Cast(world.objects, view, projection);
+
+            return ray;
+        }
+
+        void ReassignGui()
+        {
+            // Sets Gui inputs for Object to the data for the newly selected object
+            objPos = selected_object.position;
+            objEuler = Helper.RadiansToDegrees(selected_object.rotation.ToEulerAngles());
+            objColour = Helper.OpenTKToSystemVector4((Vector4)selected_object.colour);
         }
 
         void FocusOnObject()

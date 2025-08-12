@@ -47,7 +47,7 @@ namespace SimpleRecursiveRenderer
                 )
             },
 
-            new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi/4, 0, 0))
+            new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi/4, 0, 0), 45.0f)
             );
 
             using (Preview preview = new Preview(960, 540, "Simple Recursive Renderer", world))

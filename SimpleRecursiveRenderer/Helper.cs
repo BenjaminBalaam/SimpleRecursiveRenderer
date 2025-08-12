@@ -5,21 +5,6 @@ namespace SimpleRecursiveRenderer
 {
     public class Helper
     {
-        public static float[] Matrix4ToArray(Matrix4 matrix)
-        {
-            List<float> result = new List<float>();
-
-            for (int i = 0; i < 4; i++)
-            {
-                for (int j = 0; j < 4; j++)
-                {
-                    result.Add(matrix[j, i]);
-                }
-            }
-
-            return result.ToArray();
-        }
-
         public static Vector3 DegreesToRadians(Vector3 degrees)
         {
             degrees.X = MathHelper.DegreesToRadians(degrees.X);
@@ -48,8 +33,24 @@ namespace SimpleRecursiveRenderer
             return new Vector4(v.X, v.Y, v.Z, v.W);
         }
 
+        public static float[] Matrix4ToArray(Matrix4 matrix)
+        {
+            List<float> result = new List<float>();
+
+            for (int i = 0; i < 4; i++)
+            {
+                for (int j = 0; j < 4; j++)
+                {
+                    result.Add(matrix[j, i]);
+                }
+            }
+
+            return result.ToArray();
+        }
+
         public static Vector3 RemoveHomogeneity(Vector4 v)
         {
+            // Basically converts a Vector4 into a Vector3
             float w = v.W;
             float abs_w = float.Abs(w);
 
@@ -103,14 +104,14 @@ namespace SimpleRecursiveRenderer
             }
         }
 
-        public static float ZeroClamp(float x)
-        {
-            return x < 0 ? 0 : x;
-        }
-
         public static float GetColourMagnitude(Color4 colour)
         {
             return (float)Math.Sqrt(Math.Pow(colour.R, 2) + Math.Pow(colour.G, 2) + Math.Pow(colour.B, 2));
+        }
+
+        public static float ZeroClamp(float x)
+        {
+            return x < 0 ? 0 : x;
         }
     }
 }

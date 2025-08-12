@@ -15,6 +15,7 @@ namespace SimpleRecursiveRenderer.Models
 
         public static Mesh DefaultCube()
         {
+            // Cube with side length 2
             return new Mesh(
                 new Vector3[]
                 {
@@ -47,6 +48,7 @@ namespace SimpleRecursiveRenderer.Models
 
         public static Mesh Floor()
         {
+            // Plane with side length 200
             return new Mesh(
                 new Vector3[]
                 {

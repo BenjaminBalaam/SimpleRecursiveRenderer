@@ -6,7 +6,7 @@ using System.Runtime.Serialization;
 namespace SimpleRecursiveRenderer.Tests
 {
     [TestFixture]
-    public class ClickRaytrace
+    public class MouseRayCast
     {
         [Test]
         public void FrontPlane()

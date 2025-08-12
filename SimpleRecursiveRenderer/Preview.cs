@@ -134,8 +134,9 @@ namespace SimpleRecursiveRenderer
             // <ImGui Initialisation>
             GuiController = new ImGuiController(window_size.X, window_size.Y);
 
-            // Setting flags
+            // Sets ImGui flags and settings
             windowFlags = ImGuiWindowFlags.NoTitleBar;
+            ImGui.GetStyle().WindowRounding = 5.0f;
             // </>
 
             InitialiseData();

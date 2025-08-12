@@ -5,6 +5,7 @@ using OpenTK.Mathematics;
 using SimpleRecursiveRenderer.Models;
 using ImGuiNET;
 using System.Drawing;
+using System.ComponentModel;
 
 namespace SimpleRecursiveRenderer
 {
@@ -45,6 +46,9 @@ namespace SimpleRecursiveRenderer
         bool threads_close;
         bool mouse_can_scroll;
         bool file_browser_open;
+        bool close_after;
+        bool closing_program;
+        bool saved;
 
         public Render(World world)
         {
@@ -156,6 +160,7 @@ namespace SimpleRecursiveRenderer
             // General global data
             mouse_can_scroll = false;
             file_browser_open = false;
+            closing_program = false;
         }
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
@@ -235,6 +240,26 @@ namespace SimpleRecursiveRenderer
             ImGui.GetIO().AddInputCharactersUTF8(e.AsString);
         }
 
+        public override void OnClosing(CancelEventArgs e)
+        {
+            if (!CheckBeforeExit())
+            {
+                e.Cancel = true;
+
+                closing_program = true;
+            }
+            else
+            {
+                e.Cancel = true;
+
+                // Close the mode
+                Dispose();
+
+                // Move to preview with closing
+                window.ToPreview(world, true);
+            }
+        }
+
         void DrawGui()
         {
             // Creates the window
@@ -275,6 +300,25 @@ namespace SimpleRecursiveRenderer
                     }
 
                     file_browser_open = false;
+
+                    if (close_after)
+                    {
+                        // Close the mode
+                        Dispose();
+
+                        if (closing_program)
+                        {
+                            // Move to preview with closing
+                            window.ToPreview(world, true);
+                        }
+                        else
+                        {
+                            // Move to preview
+                            window.ToPreview(world);
+                        }
+
+                        return;
+                    }
                 }
 
                 ImGui.End();
@@ -282,26 +326,48 @@ namespace SimpleRecursiveRenderer
 
             if (ImGui.Button("Return to editor", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
             {
-                // Close the mode
-                Dispose();
+                if (CheckBeforeExit())
+                {
+                    // Close the mode
+                    Dispose();
 
-                window.ToPreview(world);
+                    // Move to preview
+                    window.ToPreview(world);
 
-                return;
+                    return;
+                }
             }
 
-            if (ImGui.Button("Return to main menu", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
+            if (ImGui.Button("Stop rendering", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
             {
-                // Close the mode
-                Dispose();
-
-                // Move to the menu
-                window.ToMainMenu();
-
-                return;
+                threads_close = true;
             }
 
             ImGui.PopFont();
+
+            if (window.close_confirm_open)
+            {
+                close_after = window.CloseConfirm("You have rendered an image but not saved it,\nare you sure you want to discard it without saving?",
+                    () => { file_browser_open = true; },
+                    () => {
+                        // Close the mode
+                        Dispose();
+
+                        if (closing_program)
+                        {
+                            // Move to preview with closing
+                            window.ToPreview(world, true);
+                        }
+                        else
+                        {
+                            // Move to preview
+                            window.ToPreview(world);
+                        }
+
+                        return;
+                    }
+                );
+            }
 
             ImGui.End();
 
@@ -459,6 +525,20 @@ namespace SimpleRecursiveRenderer
             }
 
             bmp.Save(path, format);
+
+            saved = true;
+        }
+
+        bool CheckBeforeExit()
+        {
+            if (!saved)
+            {
+                window.close_confirm_open = true;
+
+                return false;
+            }
+
+            return true;
         }
 
         Vector3 RandomDirection()

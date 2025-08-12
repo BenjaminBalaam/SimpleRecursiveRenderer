@@ -1,14 +1,10 @@
 ﻿using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
-using OpenTK.Windowing.GraphicsLibraryFramework;
+using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel;
+using System.Xml.Linq;
 
 namespace SimpleRecursiveRenderer
 {
@@ -19,6 +15,10 @@ namespace SimpleRecursiveRenderer
         Render render;
 
         WindowMode current_mode;
+
+        public bool close_confirm_open;
+
+        bool close_once;
 
         public Window(int width, int height, string title) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title }) { }
 
@@ -37,6 +37,9 @@ namespace SimpleRecursiveRenderer
             menu.window_size = ClientSize;
 
             menu.OnLoad();
+
+            // Other settings
+            close_confirm_open = false;
         }
 
         protected override void OnUpdateFrame(FrameEventArgs e)
@@ -102,6 +105,17 @@ namespace SimpleRecursiveRenderer
             current_mode.OnTextInput(e);
         }
 
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            base.OnClosing(e);
+
+            if (!close_once)
+            {
+                current_mode.OnClosing(e);
+            }
+
+            close_once = true;
+        }
 
         protected override void OnUnload()
         {
@@ -158,7 +172,7 @@ namespace SimpleRecursiveRenderer
             menu.OnLoad();
         }
 
-        public void ToPreview(World world)
+        public void ToPreview(World world, bool closing=false)
         {
             // Creates the preview
             preview = new Preview(world);
@@ -171,6 +185,18 @@ namespace SimpleRecursiveRenderer
             preview.window_size = ClientSize;
 
             preview.OnLoad();
+
+            if (closing)
+            {
+                if (!preview.CheckBeforeExit())
+                {
+                    preview.closing_program = true;
+                }
+                else
+                {
+                    Close();
+                }
+            }
         }
 
         public void ToRender(World world)
@@ -319,6 +345,66 @@ namespace SimpleRecursiveRenderer
                 ),
             }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
             new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);
+        }
+
+        public bool CloseConfirm(string text, Action save, Action close)
+        {
+            bool close_after = false;
+
+            ImGui.Begin("Confirm close without saving", ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings);
+
+            ImGui.SetWindowSize(new System.Numerics.Vector2(400, 200));
+            ImGui.SetWindowPos(new System.Numerics.Vector2(ClientSize.X / 2 - 200, ClientSize.Y / 2 - 100));
+
+            // Calculates the size of the text
+            float size_x = ImGui.CalcTextSize(text).X;
+            float size_y = ImGui.CalcTextSize(text).Y;
+
+            // Sets the position to start drawing
+            ImGui.SetCursorPosX((400 - (size_x + ImGui.GetStyle().ItemSpacing.X)) / 2);
+            ImGui.SetCursorPosY((200 - (size_y + ImGui.GetStyle().ItemSpacing.Y)) / 2);
+
+            ImGui.Text(text);
+
+            size_y = ImGui.CalcTextSize("Save and close").Y;
+
+            ImGui.SetCursorPosX(10);
+            ImGui.SetCursorPosY(200 - (size_y + 20));
+
+            if (ImGui.Button("Save and close"))
+            {
+                close_confirm_open = false;
+
+                save();
+
+                close_after = true;
+            }
+
+            ImGui.SameLine();
+
+            ImGui.SetCursorPosX((400 - (ImGui.CalcTextSize("Close without saving").X + ImGui.GetStyle().ItemSpacing.X)) / 2);
+
+            if (ImGui.Button("Close without saving"))
+            {
+                close_confirm_open = false;
+
+                close();
+            }
+
+            ImGui.SameLine();
+
+            ImGui.SetCursorPosX(400 - ImGui.CalcTextSize("Cancel").X - ImGui.GetStyle().ItemSpacing.X - 10);
+
+            if (ImGui.Button("Cancel"))
+            {
+                close_confirm_open = false;
+
+                close_once = false;
+            }
+    
+            ImGui.End();
+
+            return close_after;
         }
     }
 }

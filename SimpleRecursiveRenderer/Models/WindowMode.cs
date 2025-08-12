@@ -4,6 +4,7 @@ using OpenTK.Windowing.Common;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -36,6 +37,8 @@ namespace SimpleRecursiveRenderer.Models
         public abstract void OnKeyDown(KeyboardKeyEventArgs e);
 
         public abstract void OnTextInput(TextInputEventArgs e);
+
+        public abstract void OnClosing(CancelEventArgs e);
 
         public abstract void Dispose();
     }

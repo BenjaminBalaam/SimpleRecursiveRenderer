@@ -5,6 +5,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using OpenTK.Mathematics;
 using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
+using System.ComponentModel;
 
 namespace SimpleRecursiveRenderer
 {
@@ -119,6 +120,11 @@ namespace SimpleRecursiveRenderer
         {
             // Tell ImGui a key has been pressed
             ImGui.GetIO().AddInputCharactersUTF8(e.AsString);
+        }
+
+        public override void OnClosing(CancelEventArgs e)
+        {
+            
         }
 
         void DrawGui()

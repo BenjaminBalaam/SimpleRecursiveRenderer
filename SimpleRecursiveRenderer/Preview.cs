@@ -5,6 +5,7 @@ using OpenTK.Mathematics;
 using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
 using OpenTK.Graphics.OpenGL;
+using System.ComponentModel;
 
 namespace SimpleRecursiveRenderer
 {
@@ -65,11 +66,16 @@ namespace SimpleRecursiveRenderer
         Vector3 viewPos;
         Quaternion viewRot;
 
+        // Latest Save File
+        string latest_save_file;
+
         // General global data
         bool mouse_clicked;
         bool mouse_can_scroll;
         bool shifting;
         bool file_browser_open;
+        bool close_after;
+        public bool closing_program;
         string material_open;
 
         public Preview(World world)
@@ -279,6 +285,16 @@ namespace SimpleRecursiveRenderer
             ImGui.GetIO().AddInputCharactersUTF8(e.AsString);
         }
 
+        public override void OnClosing(CancelEventArgs e)
+        {
+            if (!CheckBeforeExit())
+            {
+                e.Cancel = true;
+
+                closing_program = true;
+            }
+        }
+
         public void InitialiseData()
         {
             // Sets the initial selected object
@@ -315,6 +331,7 @@ namespace SimpleRecursiveRenderer
             mouse_can_scroll = false;
             shifting = false; 
             file_browser_open = false;
+            closing_program = false;
             material_open = "";
         }
 
@@ -606,13 +623,16 @@ namespace SimpleRecursiveRenderer
 
             if (ImGui.Button("Return to Main Menu"))
             {
-                // Close the mode
-                Dispose();
+                if (CheckBeforeExit())
+                {
+                    // Close the mode
+                    Dispose();
 
-                // Move to the menu
-                window.ToMainMenu();
+                    // Move to the menu
+                    window.ToMainMenu();
 
-                return;
+                    return;
+                }
             }
 
             if (ImGui.Button("Save to file"))
@@ -638,6 +658,25 @@ namespace SimpleRecursiveRenderer
                     }
 
                     file_browser_open = false;
+
+                    if (close_after)
+                    {
+                        // Close the mode
+                        Dispose();
+
+                        if (closing_program)
+                        {
+                            // Close Program
+                            window.Close();
+                        }
+                        else
+                        {
+                            // Move to the main menu
+                            window.ToMainMenu();
+                        }
+
+                        return;
+                    }
                 }
 
                 ImGui.End();
@@ -665,6 +704,31 @@ namespace SimpleRecursiveRenderer
             ImGui.PopFont();
 
             ImGui.End();
+
+            // Draws the close without saving window if necessary
+            if (window.close_confirm_open)
+            {
+                close_after = window.CloseConfirm("You have made changes since your last save,\nare you sure you want to close without saving?",
+                    () => { file_browser_open = true; },
+                    () => {
+                        // Close the mode
+                        Dispose();
+
+                        if (closing_program)
+                        {
+                            // Close Program
+                            window.Close();
+                        }
+                        else
+                        {
+                            // Move to the main menu
+                            window.ToMainMenu();
+                        }
+
+                        return;
+                    }
+                );
+            }
 
             GuiController.Render();
 
@@ -707,7 +771,23 @@ namespace SimpleRecursiveRenderer
                 string text = world.ToSave();
 
                 file.Write(text);
+
+                latest_save_file = text;
             }
+        }
+
+        public bool CheckBeforeExit()
+        {
+            string current_save = world.ToSave();
+
+            if (current_save != latest_save_file)
+            {
+                window.close_confirm_open = true;
+
+                return false;
+            }
+
+            return true;
         }
 
         public override void Dispose()

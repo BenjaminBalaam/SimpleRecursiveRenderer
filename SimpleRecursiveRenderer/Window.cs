@@ -6,6 +6,7 @@ using OpenTK.Mathematics;
 using OpenTK;
 using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
+using OpenTK.Platform.Windows;
 
 namespace SimpleRecursiveRenderer
 {
@@ -115,8 +116,8 @@ namespace SimpleRecursiveRenderer
 
             bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgColour);
 
-            viewPos = world.camera.position;
-            //viewRot = Quaternion.FromAxisAngle(Vector3.UnitY, float.Pi/4);
+            viewPos = new Vector3(0, 200, 200);
+            viewRot = Quaternion.FromEulerAngles(-float.Pi/4, 0, 0);
         }
 
         protected override void OnUpdateFrame(FrameEventArgs e)
@@ -151,22 +152,22 @@ namespace SimpleRecursiveRenderer
             {
                 orbitDistance = Helper.ZeroClamp(orbitDistance + MouseState.ScrollDelta.Y * -scroll_speed);
 
-                viewPos = orbitPos + orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz.Normalized();
+                viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
             }
 
             if (MouseState.IsButtonDown(MouseButton.Right))
             {
-                Vector3 axis = Vector3.Cross((new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz, new Vector3(0, 1, 0));
+                Vector3 axis = Vector3.Cross(Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)), new Vector3(0, 1, 0));
                 viewRot = Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * look_speed) * viewRot;
 
                 viewRot = Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed) * viewRot;
 
-                viewPos = orbitPos + orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz.Normalized();
+                viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Normalized();
             }
 
             if (MouseState.IsButtonReleased(MouseButton.Right))
             {
-                viewPos = orbitPos + orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz;
+                viewPos = orbitPos + orbitDistance * Helper.RemoveHomogeneity(new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot));
             }
 
             if ((Helper.DegreesToRadians(camEuler) / (2 * float.Pi)).Normalized() * 2 * float.Pi != world.camera.rotation.ToEulerAngles())
@@ -176,40 +177,30 @@ namespace SimpleRecursiveRenderer
 
             if (MouseState.IsButtonPressed(MouseButton.Left))
             {
-                Models.Object[] objs = new Models.Object[world.objects.Length];
+                Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, MouseState.Position);
 
-                for (int i = 0; i < world.objects.Length; i++)
+                if (ray.hit)
                 {
-                    Models.Object obj = world.objects[i];
-
-                    Matrix4 transform = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
-                    Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
-                    Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(camFOV), (float)ClientSize.X / (float)ClientSize.Y, 0.1f, 100.0f);
-
-                    Vector3[] verts = new Vector3[obj.mesh.vertices.Length];
-
-                    foreach (Triangle tri in obj.mesh.triangles)
-                    {
-                        verts[tri.v1] = (new Vector4(obj.mesh.vertices[tri.v1], 1) * transform * view * projection).Xyz;
-                        verts[tri.v2] = (new Vector4(obj.mesh.vertices[tri.v2], 1) * transform * view * projection).Xyz;
-                        verts[tri.v3] = (new Vector4(obj.mesh.vertices[tri.v3], 1) * transform * view * projection).Xyz;
-                    }
-
-                    foreach (Vector3 v in verts)
-                    {
-                        //Console.WriteLine(v);
-                    }
-                    //Console.WriteLine("#################");
-
-                    objs[i] = new Models.Object(new Mesh(verts, obj.mesh.triangles), obj.position, obj.rotation, obj.colour, obj.name);
+                    Console.Write(ray.hit_obj.name);
                 }
 
-                Ray ray = new Ray(new Vector3(2 * MouseState.X / ClientSize.X - 1, -2 * MouseState.Y / ClientSize.Y + 1, 0), Vector3.UnitZ);
+                //for (float y = -1; y < 1; y += 0.02f)
+                //{
+                //    for (float x = -1; x < 1; x += 0.02f)
+                //    {
+                //        Ray ray = ClickRaytrace(ClientSize, viewPos, viewRot, camFOV, world.objects, new Vector2(x, y));
 
-                if (ray.Cast(objs))
-                {
-                    Console.WriteLine(ray.hit_obj.name);
-                }
+                //        if (ray.hit)
+                //        {
+                //            Console.Write(ray.hit_obj.name[ray.hit_obj.name.Length - 1]);
+                //        }
+                //        else
+                //        {
+                //            Console.Write(" ");
+                //        }
+                //    }
+                //    Console.WriteLine("");
+                //}
             }
         }
 
@@ -349,6 +340,57 @@ namespace SimpleRecursiveRenderer
 
             vertices = vert_list.ToArray();
             indices = tris_list.ToArray();
+        }
+
+        public static Ray ClickRaytrace(Vector2 window_size, Vector3 view_pos, Quaternion view_rot, float cam_FOV, Models.Object[] objects, Vector2 click_pos)
+        {
+            Models.Object[] objs = new Models.Object[objects.Length];
+
+            for (int i = 0; i < objects.Length; i++)
+            {
+                Models.Object obj = objects[i];
+
+                Matrix4 transform = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+                Matrix4 view = Matrix4.CreateTranslation(-view_pos) * Matrix4.CreateFromQuaternion(view_rot.Inverted());
+                Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(cam_FOV), (float)window_size.X / (float)window_size.Y, 0.1f, 100.0f);
+
+                Vector3[] verts = new Vector3[obj.mesh.vertices.Length];
+
+                foreach (Triangle tri in obj.mesh.triangles)
+                {
+                    verts[tri.v1] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v1], 1) * transform * view * projection);
+                    verts[tri.v2] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v2], 1) * transform * view * projection);
+                    verts[tri.v3] = Helper.RemoveHomogeneity(new Vector4(obj.mesh.vertices[tri.v3], 1) * transform * view * projection);
+                }
+
+                objs[i] = new Models.Object(new Mesh(verts, obj.mesh.triangles), obj.position, obj.rotation, obj.colour, obj.name);
+            }
+
+            Ray ray = new Ray(new Vector3(2 * click_pos.X / window_size.X - 1, -2 * click_pos.Y / window_size.Y + 1, 0), Vector3.UnitZ);
+
+            ray.Cast(objs);
+
+            if (ray.hit)
+            {
+                for (int i = 0; i < objs.Length; i++)
+                {
+                    if (objs[i] == ray.hit_obj)
+                    {
+                        ray.hit_obj = objects[i];
+
+                        Matrix4 view = Matrix4.CreateTranslation(-view_pos) * Matrix4.CreateFromQuaternion(view_rot.Inverted());
+                        Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(cam_FOV), (float)window_size.X / (float)window_size.Y, 0.1f, 100.0f);
+
+                        ray.hit_position = Helper.RemoveHomogeneity(new Vector4(ray.hit_position, 1) * projection.Inverted() * view.Inverted());
+                        ray.hit_normal = Helper.RemoveHomogeneity(new Vector4(ray.hit_normal, 1) * projection.Inverted() * Matrix4.CreateFromQuaternion(view_rot)).Normalized();
+
+                        //ray.hit_position = (new Vector4((new Vector4(ray.hit_position, 1) * projection.Inverted()).Xyz, 1) * view.Inverted()).Xyz;
+                        //ray.hit_normal = (new Vector4((new Vector4(ray.hit_normal, 1) * projection.Inverted()).Xyz, 1) * Matrix4.CreateFromQuaternion(view_rot)).Xyz;
+                    }
+                }
+            }
+
+            return ray;
         }
     }
 }

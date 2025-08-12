@@ -50,10 +50,10 @@ namespace SimpleRecursiveRenderer.Models
             return new Mesh(
                 new Vector3[]
                 {
-                    new Vector3(-100, 0, -100),
-                    new Vector3(-100, 0,  100),
-                    new Vector3( 100, 0, -100),
-                    new Vector3( 100, 0,  100),
+                    new Vector3(-100f, 0f, -100f),
+                    new Vector3(-100f, 0f,  100f),
+                    new Vector3( 100f, 0f, -100f),
+                    new Vector3( 100f, 0f,  100f),
                 },
                 new Triangle[]
                 {

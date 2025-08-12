@@ -107,7 +107,7 @@ namespace SimpleRecursiveRenderer
         public void Use(int width, int height, Matrix4 view, float FOV)
         {
 
-            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(FOV), (float)width / (float)height, 0.1f, 100.0f);
+            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(FOV), (float)width / (float)height, 0.1f, 1000.0f);
 
             GL.UseProgram(Handle);
 

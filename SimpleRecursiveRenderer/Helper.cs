@@ -48,6 +48,11 @@ namespace SimpleRecursiveRenderer
             return new Vector4(v.X, v.Y, v.Z, v.W);
         }
 
+        public static Vector3 RemoveHomogeneity(Vector4 v)
+        {
+            return new Vector3(v.X / v.W, v.Y / v.W, v.Z / v.W);
+        }
+
         public static Vector3 NormaliseAndAbs(Vector3 v)
         {
             Vector3 n = v.Normalized();

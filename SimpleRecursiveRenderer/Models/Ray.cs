@@ -14,6 +14,7 @@ namespace SimpleRecursiveRenderer.Models
         public Triangle hit_face;
         public Vector3 hit_normal;
         public Vector3 hit_position;
+        public bool hit = false;
 
         public Ray(Vector3 position, Vector3 direction)
         {
@@ -23,8 +24,6 @@ namespace SimpleRecursiveRenderer.Models
 
         public bool Cast(Object[] colliders)
         {
-            bool hit = false;
-
             hit_λ = float.MaxValue;
 
             foreach (Object obj in colliders)

@@ -3,7 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.7.34024.191
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleRecursiveRenderer", "SimpleRecursiveRenderer\SimpleRecursiveRenderer.csproj", "{54CA7DAF-F873-42FA-847C-439DBDA358C0}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SimpleRecursiveRenderer", "SimpleRecursiveRenderer\SimpleRecursiveRenderer.csproj", "{54CA7DAF-F873-42FA-847C-439DBDA358C0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleRecursiveRenderer.Tests", "SimpleRecursiveRenderer.Tests\SimpleRecursiveRenderer.Tests.csproj", "{2CBA0240-E56C-4564-896A-9560F7165085}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{54CA7DAF-F873-42FA-847C-439DBDA358C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{54CA7DAF-F873-42FA-847C-439DBDA358C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{54CA7DAF-F873-42FA-847C-439DBDA358C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2CBA0240-E56C-4564-896A-9560F7165085}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2CBA0240-E56C-4564-896A-9560F7165085}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2CBA0240-E56C-4564-896A-9560F7165085}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2CBA0240-E56C-4564-896A-9560F7165085}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

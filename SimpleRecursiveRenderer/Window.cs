@@ -5,6 +5,7 @@ using OpenTK.Windowing.GraphicsLibraryFramework;
 using SimpleRecursiveRenderer.Models;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -145,7 +146,7 @@ namespace SimpleRecursiveRenderer
         public void ToRender(World world)
         {
             // Creates the render mode
-            render = new Render(world);
+            render = new Render(world, new Vector2i(100, 100));
             current_mode = render;
 
             // Sets render data

@@ -10,29 +10,42 @@
 
   <ItemGroup>
     <None Remove="arial.ttf" />
+    <None Remove="container.png" />
     <None Remove="Forque.ttf" />
+    <None Remove="preview_shader.frag" />
+    <None Remove="preview_shader.vert" />
     <None Remove="ProggyVector.ttf" />
+    <None Remove="render_shader.frag" />
+    <None Remove="render_shader.vert" />
     <None Remove="shader.compute" />
-    <None Remove="shader.frag" />
-    <None Remove="shader.vert" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="ImGui.NET" Version="1.89.7.1" />
     <PackageReference Include="OpenTK" Version="4.8.0" />
+    <PackageReference Include="StbImageSharp" Version="2.27.13" />
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="container.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Include="Forque.ttf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="render_shader.frag">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="render_shader.vert">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="ProggyVector.ttf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="shader.frag">
+    <Content Include="preview_shader.frag">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="shader.vert">
+    <Content Include="preview_shader.vert">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

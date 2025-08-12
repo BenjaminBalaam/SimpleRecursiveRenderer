@@ -13,7 +13,7 @@ namespace SimpleRecursiveRenderer
         // Main objects
         public World world;
         ImGuiController GuiController;
-        Shader shader;
+        PreviewShader shader;
 
         // OpenGL Buffers and Arrays
         int VertexBufferObject;
@@ -73,7 +73,7 @@ namespace SimpleRecursiveRenderer
         public override void OnLoad()
         {
             // Creates the shader object
-            shader = new Shader("shader.vert", "shader.frag", "shader.compute");
+            shader = new PreviewShader("preview_shader.vert", "preview_shader.frag", "shader.compute");
 
             // Creates the vertices and faces raw data based on the world
             CreateRawData();

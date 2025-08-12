@@ -40,7 +40,25 @@ namespace SimpleRecursiveRenderer.Models
                     new Triangle(2, 3, 6),
                     new Triangle(3, 6, 7),
                     new Triangle(4, 5, 6),
-                    new Triangle(5, 6, 7)
+                    new Triangle(5, 6, 7),
+                }
+            );
+        }
+
+        public static Mesh Floor()
+        {
+            return new Mesh(
+                new Vector3[]
+                {
+                    new Vector3(-100, 0, -100),
+                    new Vector3(-100, 0,  100),
+                    new Vector3( 100, 0, -100),
+                    new Vector3( 100, 0,  100),
+                },
+                new Triangle[]
+                {
+                    new Triangle(0, 1, 2),
+                    new Triangle(1, 2, 3),
                 }
             );
         }

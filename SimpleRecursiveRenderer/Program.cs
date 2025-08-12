@@ -11,14 +11,43 @@ namespace SimpleRecursiveRenderer
         {
             World world = new World(new Color4(0.0f, 0.0f, 0.0f, 1.0f), new Models.Object[] {
                 new Models.Object(
+                        Mesh.Floor(),
+                        new Vector3(0.0f, -1.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(1.0f, 1.0f, 1.0f, 1.0f),
+                        "Cube"
+                ),
+                new Models.Object(
                         Mesh.DefaultCube(),
                         new Vector3(0.0f, 0.0f, 0.0f),
                         new Quaternion(0.0f, 0.0f, 0.0f),
                         new Color4(0.0f, 1.0f, 0.0f, 1.0f),
                         "Cube"
+                ),
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(2.0f, 0.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(0.0f, 1.0f, 0.0f, 1.0f),
+                        "Cube"
+                ),
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(0.0f, 2.0f, 0.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(0.0f, 1.0f, 0.0f, 1.0f),
+                        "Cube"
+                ),
+                new Models.Object(
+                        Mesh.DefaultCube(),
+                        new Vector3(0.0f, 0.0f, 2.0f),
+                        new Quaternion(0.0f, 0.0f, 0.0f),
+                        new Color4(0.0f, 1.0f, 0.0f, 1.0f),
+                        "Cube"
                 )
             },
-            new Camera(new Vector3(0.0f, 2.0f, 3.0f), new Quaternion(0.0f, 0.0f, 0.0f))
+
+            new Camera(new Vector3(0.0f, 0.0f, 5.0f), new Quaternion(0.0f, 0.0f, 0.0f))
             );
 
             using (Window window = new Window(960, 540, "Simple Recursive Renderer", world))

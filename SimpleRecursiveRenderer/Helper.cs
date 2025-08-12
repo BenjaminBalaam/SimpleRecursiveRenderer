@@ -87,5 +87,10 @@ namespace SimpleRecursiveRenderer
                 }
             }
         }
+
+        public static float ZeroClamp(float x)
+        {
+            return x < 0 ? 0 : x;
+        }
     }
 }

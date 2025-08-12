@@ -40,6 +40,7 @@ namespace SimpleRecursiveRenderer
 
         System.Numerics.Vector4 bgColour = System.Numerics.Vector4.Zero;
 
+        float orbitDistance = 5;
         Vector3 orbitPos = Vector3.Zero;
 
         public Window(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
@@ -133,10 +134,37 @@ namespace SimpleRecursiveRenderer
                 Close();
             }
 
-            float movement_speed = 0.01f;
-            float look_speed = 0.2f;
+            float scroll_speed = 1.0f;
+            float look_speed = 0.01f;
 
-            movement_speed.ToString();look_speed.ToString();
+            orbitPos = selected_object.position;
+
+            if (MouseState.ScrollDelta.Y != 0)
+            {
+                orbitDistance = Helper.ZeroClamp(orbitDistance + MouseState.ScrollDelta.Y * -scroll_speed);
+
+                world.camera.position = orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz;
+            }
+
+            if (MouseState.IsButtonDown(MouseButton.Right))
+            {
+                world.camera.rotation *= Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed);
+
+                Vector3 axis = Vector3.Cross((new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz, new Vector3(0, 1, 0));
+                world.camera.rotation *= Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * look_speed);
+
+                world.camera.position = orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz;
+            }
+
+            if (MouseState.IsButtonReleased(MouseButton.Right))
+            {
+                world.camera.position = orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(world.camera.rotation)).Xyz;
+            }
+
+            if ((Helper.DegreesToRadians(camEuler) / (2 * float.Pi)).Normalized() * 2 * float.Pi != world.camera.rotation.ToEulerAngles())
+            {
+                camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
+            }
         }
 
         protected override void OnRenderFrame(FrameEventArgs e)
@@ -254,7 +282,6 @@ namespace SimpleRecursiveRenderer
                 {
                     float scaler = 0.3f;
                     Vector3 n = Helper.NormaliseAndAbs(Vector3.Cross(obj.mesh.vertices[tri.v2] - obj.mesh.vertices[tri.v1], obj.mesh.vertices[tri.v3] - obj.mesh.vertices[tri.v1]));
-                    Console.WriteLine(n);
 
                     Color4 col = new Color4(obj.colour.R + scaler * n.X, obj.colour.G + scaler * n.Y, obj.colour.B + scaler * n.Z, obj.colour.A);
 

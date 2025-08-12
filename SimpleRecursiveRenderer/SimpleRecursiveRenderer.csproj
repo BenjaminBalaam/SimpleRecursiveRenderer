@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="arial.ttf" />
     <None Remove="shader.compute" />
     <None Remove="shader.frag" />
     <None Remove="shader.vert" />

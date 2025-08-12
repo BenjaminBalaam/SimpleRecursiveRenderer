@@ -135,6 +135,10 @@ namespace SimpleRecursiveRenderer
             GuiController = new ImGuiController(window_size.X, window_size.Y);
 
             // Sets ImGui flags and settings
+
+            // Stops the Gui remembering where your windows were automatically
+            ImGui.GetIO().WantSaveIniSettings = false;
+
             windowFlags = ImGuiWindowFlags.NoTitleBar;
             ImGui.GetStyle().WindowRounding = 5.0f;
             // </>
@@ -440,7 +444,10 @@ namespace SimpleRecursiveRenderer
         void DrawGui()
         {
             // Creates the window
-            ImGui.Begin("Menu", windowFlags);
+            ImGui.Begin("Side Menu", windowFlags);
+
+            ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
+            ImGui.SetWindowSize(new System.Numerics.Vector2(200, 300));
 
             // Creates a tab bar where the user can select different tabs
             if (ImGui.BeginTabBar("Main"))

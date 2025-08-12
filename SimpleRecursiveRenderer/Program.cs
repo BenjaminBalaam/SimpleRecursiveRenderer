@@ -1,13 +1,19 @@
-﻿using OpenTK.Graphics.OpenGL;
-using OpenTK.Mathematics;
+﻿using OpenTK.Mathematics;
 using SimpleRecursiveRenderer.Models;
 
 namespace SimpleRecursiveRenderer
 {
     class Program
     {
-
         static void Main(string[] args)
+        {
+            using (Menu menu = new Menu(960, 540, "Simple Recursive Renderer"))
+            {
+                menu.Run();
+            }
+        }
+
+        public static void OpenPreview()
         {
             World world = new World(new Color4(0.0f, 0.0f, 0.0f, 1.0f), new Models.Object[] {
                 new Models.Object(
@@ -47,7 +53,7 @@ namespace SimpleRecursiveRenderer
                 )
             },
 
-            new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi/4, 0, 0), 45.0f)
+            new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f)
             );
 
             using (Preview preview = new Preview(960, 540, "Simple Recursive Renderer", world))

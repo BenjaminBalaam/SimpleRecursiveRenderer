@@ -127,7 +127,7 @@ namespace SimpleRecursiveRenderer
         public void NewScene()
         {
             // Creates a new world
-            World world = CreateSampleWorld3();
+            World world = CreateDefaultWorld();
 
             // Creates the preview
             preview = new Preview(world);
@@ -226,6 +226,12 @@ namespace SimpleRecursiveRenderer
                 )
             }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
             new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0.1f), ClientSize, 50, 2);
+        }
+
+        World CreateDefaultWorld()
+        {
+            return new World(new Models.Object[] { Models.Object.DefaultCube() }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
+            new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);
         }
 
         World CreateSampleWorld1()
@@ -347,9 +353,14 @@ namespace SimpleRecursiveRenderer
             new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);
         }
 
-        public bool CloseConfirm(string text, Action save, Action close)
+        public bool CloseConfirm(ImGuiController GuiController, string text, Action save, Action close)
         {
             bool close_after = false;
+
+            ImFontPtr font = ImGui.GetIO().Fonts.AddFontFromFileTTF(@"ProggyVector.ttf", 15);
+            GuiController.CreateDeviceResources();
+
+            ImGui.PushFont(font);
 
             ImGui.Begin("Confirm close without saving", ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings);
 
@@ -378,6 +389,8 @@ namespace SimpleRecursiveRenderer
                 save();
 
                 close_after = true;
+
+                return close_after;
             }
 
             ImGui.SameLine();
@@ -389,6 +402,8 @@ namespace SimpleRecursiveRenderer
                 close_confirm_open = false;
 
                 close();
+
+                return close_after;
             }
 
             ImGui.SameLine();
@@ -401,6 +416,8 @@ namespace SimpleRecursiveRenderer
 
                 close_once = false;
             }
+
+            ImGui.PopFont();
     
             ImGui.End();
 

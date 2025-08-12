@@ -1,10 +1,14 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Drawing;
+using System.Text.RegularExpressions;
 using OpenTK.Mathematics;
 
 namespace SimpleRecursiveRenderer.Models
 {
     public class Object
     {
+        public static Dictionary<string, Func<Object>> DefaultObjects = new Dictionary<string, Func<Object>>
+        { { "Cube", DefaultCube }, { "Plane", DefaultPlane } };
+
         public Mesh mesh;
         public Vector3 position;
         public Quaternion rotation;
@@ -57,6 +61,71 @@ namespace SimpleRecursiveRenderer.Models
             string new_name = parts[i];
 
             return new Object(new_mesh, new_position, new_rotation, new_material, new_name);
+        }
+
+        public static Object FromOBJ(string text)
+        {
+            string name = "";
+
+            List<Vector3> verts_list = new List<Vector3>();
+            List<Triangle> tris_list = new List<Triangle>();
+
+            string[] lines = text.Split("\n", StringSplitOptions.RemoveEmptyEntries);
+
+            foreach (string line in lines)
+            {
+                string[] parts = line.Split(" ", StringSplitOptions.RemoveEmptyEntries);
+
+                if (parts.Length > 0)
+                {
+                    if (parts[0] == "o")
+                    {
+                        name = parts[1];
+                    }
+                    else if (parts[0] == "v")
+                    {
+                        Vector3 v = new Vector3(float.Parse(parts[1]), float.Parse(parts[2]), float.Parse(parts[3]));
+
+                        verts_list.Add(v);
+                    }
+                    else if (parts[0] == "f" && parts.Length == 4)
+                    {
+                        List<uint> index_list = new List<uint>();
+
+                        for (int i = 1; i < parts.Length; i++)
+                        {
+                            string[] indexes = parts[i].Split("/");
+
+                            index_list.Add(uint.Parse(indexes[0]) - 1);
+                        }
+
+                        Triangle f = new Triangle(index_list[0], index_list[1], index_list[2]);
+
+                        tris_list.Add(f);
+                    }
+                }
+            }
+
+            Models.Object obj = new Models.Object(new Mesh(verts_list.ToArray(), tris_list.ToArray()), Vector3.Zero, Quaternion.Identity, Material.Diffuse(Color4.White), name);
+
+            foreach (Triangle tri in obj.mesh.triangles)
+            {
+                Console.WriteLine(tri.v1 + " " + tri.v2 + " " + tri.v3);
+            }
+
+            return obj;
+        }
+
+        public static Object DefaultCube()
+        {
+            return new Object(Mesh.DefaultCube(), Vector3.Zero, Quaternion.Identity, Material.Diffuse(Color4.White), "Cube");
+        }
+
+        public static Object DefaultPlane()
+        {
+            return new Object(new Mesh(new Vector3[] { new Vector3(1, 0, 1), new Vector3(1, 0, -1), new Vector3(-1, 0, 1), new Vector3(-1, 0, -1) },
+                new Triangle[] { new Triangle(0, 1, 2), new Triangle(1, 2, 3) }),
+                Vector3.Zero, Quaternion.Identity, Material.Diffuse(Color4.White), "Cube");
         }
     }
 }

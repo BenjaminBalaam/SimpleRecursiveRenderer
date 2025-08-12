@@ -2,10 +2,11 @@
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using OpenTK.Mathematics;
+using OpenTK.Graphics.OpenGL;
 using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
-using OpenTK.Graphics.OpenGL;
 using System.ComponentModel;
+using System.Reflection;
 
 namespace SimpleRecursiveRenderer
 {
@@ -74,6 +75,8 @@ namespace SimpleRecursiveRenderer
         bool mouse_can_scroll;
         bool shifting;
         bool file_browser_open;
+        bool obj_browser_open;
+        bool add_object_open;
         bool close_after;
         public bool closing_program;
         string material_open;
@@ -149,7 +152,7 @@ namespace SimpleRecursiveRenderer
 
             ImGui.Begin("Side Menu");
             ImGui.SetWindowPos(System.Numerics.Vector2.Zero);
-            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 450));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(300, 480));
             ImGui.End();
             ImGui.Begin("Save Project");
             ImGui.SetWindowPos(new System.Numerics.Vector2(300, 0));
@@ -203,6 +206,12 @@ namespace SimpleRecursiveRenderer
             
             // Rebinds the vertex array
             GL.BindVertexArray(VertexArrayObject);
+
+            // Rebinds the face array
+            GL.BindBuffer(BufferTarget.ElementArrayBuffer, FaceBufferObject);
+
+            // Copies the face raw data into the buffer
+            GL.BufferData(BufferTarget.ElementArrayBuffer, raw_face_data.Length * sizeof(uint), raw_face_data, BufferUsageHint.DynamicDraw);
 
             // Draws the normal preview into the screen buffer
             GL.DrawElements(PrimitiveType.Triangles, raw_face_data.Length, DrawElementsType.UnsignedInt, 0);
@@ -331,6 +340,8 @@ namespace SimpleRecursiveRenderer
             mouse_can_scroll = false;
             shifting = false; 
             file_browser_open = false;
+            obj_browser_open = false;
+            add_object_open = false;
             closing_program = false;
             material_open = "";
         }
@@ -556,6 +567,13 @@ namespace SimpleRecursiveRenderer
                         FocusOnObject();
                     }
 
+                    if (ImGui.Button("Delete Object") && world.objects.Length > 1)
+                    {
+                        world.RemoveObject(selected_object);
+
+                        selected_object = world.objects[0];
+                    }
+
                     ImGui.EndTabItem();
                 }
                 if (ImGui.BeginTabItem("Camera"))
@@ -682,6 +700,71 @@ namespace SimpleRecursiveRenderer
                 ImGui.End();
             }
 
+            if (ImGui.Button("Load object from file"))
+            {
+                obj_browser_open = true;
+            }
+
+            if (obj_browser_open)
+            {
+                ImGui.Begin("Load Object", ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+
+                ImGui.SetWindowPos(new System.Numerics.Vector2(20, 20));
+                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
+
+                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "open", ".obj");
+
+                if (browser.Draw())
+                {
+                    if (browser.result)
+                    {
+                        LoadObject(browser.SelectedFile);
+
+                        FileBrowser.RemoveFilePicker(browser);
+
+                        obj_browser_open = false;
+
+                        return;
+                    }
+
+                    obj_browser_open = false;
+                }
+
+                ImGui.End();
+            }
+
+            if (ImGui.Button("Add Default Object"))
+            {
+                add_object_open = !add_object_open;
+            }
+
+            if (add_object_open)
+            {
+                ImGui.Begin("Add Default Object", ref add_object_open, ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse);
+
+                ImGui.SetWindowSize(new System.Numerics.Vector2(250, 320));
+
+                ImGui.Text("Add Object");
+
+                ImGui.Separator();
+
+                foreach (KeyValuePair<string, Func<Models.Object>> entry in Models.Object.DefaultObjects)
+                {
+                    if (ImGui.Button(entry.Key))
+                    {
+                        // Runs creation function
+                        Models.Object obj = entry.Value();
+
+                        // Adds to world
+                        world.AddObject(obj);
+
+                        add_object_open = false;
+                    }
+                }
+
+                ImGui.End();
+            }
+
             // Sets the position to start drawing
             ImGui.SetCursorPosY(ImGui.GetWindowSize().Y - (50 + ImGui.GetStyle().ItemSpacing.Y * 2));
 
@@ -708,7 +791,7 @@ namespace SimpleRecursiveRenderer
             // Draws the close without saving window if necessary
             if (window.close_confirm_open)
             {
-                close_after = window.CloseConfirm("You have made changes since your last save,\nare you sure you want to close without saving?",
+                close_after = window.CloseConfirm(GuiController, "You have made changes since your last save,\nare you sure you want to close without saving?",
                     () => { file_browser_open = true; },
                     () => {
                         // Close the mode
@@ -734,6 +817,20 @@ namespace SimpleRecursiveRenderer
 
             // Checks if OpenGL has any errors
             ImGuiController.CheckGLError("End of frame");
+        }
+
+        void LoadObject(string path)
+        {
+            using (StreamReader file = new StreamReader(path))
+            {
+                string text = file.ReadToEnd();
+
+                // Load from OBJ file format
+                Models.Object obj = Models.Object.FromOBJ(text);
+
+                // Add to world
+                world.AddObject(obj);
+            }
         }
 
         public Ray MouseRayCast(Vector2 click_pos)

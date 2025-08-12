@@ -2,5 +2,6 @@
 - FileBrowser.cs
 - OpenTK
 - ImGui.NET
+- SharpGL
 - ProggyVector.ttf
 - Forque.ttf

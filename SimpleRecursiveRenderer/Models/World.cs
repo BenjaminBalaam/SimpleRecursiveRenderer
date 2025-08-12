@@ -28,6 +28,20 @@ namespace SimpleRecursiveRenderer.Models
             this.viewRot = camera.rotation;
         }
 
+        public void AddObject(Models.Object obj)
+        {
+            List<Models.Object> obj_list = objects.ToList();
+            obj_list.Add(obj);
+            objects = obj_list.ToArray();
+        }
+
+        public void RemoveObject(Models.Object obj)
+        {
+            List<Models.Object> obj_list = objects.ToList();
+            obj_list.Remove(obj);
+            objects = obj_list.ToArray();
+        }
+
         public string ToSave()
         {
             string objects_str = "";

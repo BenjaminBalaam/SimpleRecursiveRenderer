@@ -347,7 +347,7 @@ namespace SimpleRecursiveRenderer
 
             if (window.close_confirm_open)
             {
-                close_after = window.CloseConfirm("You have rendered an image but not saved it,\nare you sure you want to discard it without saving?",
+                close_after = window.CloseConfirm(GuiController, "You have rendered an image but not saved it,\nare you sure you want to discard it without saving?",
                     () => { file_browser_open = true; },
                     () => {
                         // Close the mode

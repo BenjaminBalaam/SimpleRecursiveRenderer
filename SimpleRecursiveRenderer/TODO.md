@@ -4,9 +4,9 @@
 - [ ] Fix noise in render
 
 ### Needed Features
-- [ ] Allow scaling on all 3 axes
 - [ ] Reduced settings mode
 - [ ] Keyboard shortcuts
+- [ ] Add OpenImageDenoise
 
 ### Possible Features
 - [ ] Undo and redo

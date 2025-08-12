@@ -69,6 +69,49 @@ namespace SimpleRecursiveRenderer.Models
             light_colour = new Color4(v_light_colour.X, v_light_colour.Y, v_light_colour.Z, v_light_colour.W);
         }
 
+        public void MaterialTutorialGui(ref bool is_open, ImFontPtr font, float uiDragSpeed)
+        {
+            ImGui.Begin("Colour Editor", ref is_open, ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse);
+
+            ImGui.SetWindowSize(new System.Numerics.Vector2(250, 320));
+
+            ImGui.PushFont(font);
+
+            specular_colour = colour;
+            light_colour = colour;
+
+            System.Numerics.Vector4 v_colour = new System.Numerics.Vector4(colour.R, colour.G, colour.B, colour.A);
+
+            bool reflective = smoothness == 1;
+            bool light = light_strength != 0;
+
+            ImGui.Text("Material");
+
+            ImGui.Separator();
+
+            ImGui.PushItemWidth(235);
+
+            ImGui.Text("Colour");
+            ImGui.ColorEdit4("##basecolour", ref v_colour);
+
+            ImGui.Checkbox("Reflective", ref reflective);
+
+            ImGui.Checkbox("Light", ref light);
+
+            ImGui.PopItemWidth();
+
+            ImGui.PopFont();
+
+            ImGui.End();
+
+            colour = new Color4(v_colour.X, v_colour.Y, v_colour.Z, v_colour.W);
+
+            smoothness = reflective ? 1 : 0;
+            specular_p = reflective ? 1 : 0;
+
+            light_strength = light ? 10 : 0;
+        }
+
         public string ToSave()
         {
             return colour.R + "," + colour.G + "," + colour.B + "," + colour.A + " " + smoothness + " "

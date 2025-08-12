@@ -449,11 +449,23 @@ namespace SimpleRecursiveRenderer
 
                     pixels[(pixels.GetLength(0) - 1) - y, x] = Helper.VectorToColour(pixels_internal[(pixels.GetLength(0) - 1) - y, x] / (current_sample + 1));
 
-                    pixels_left[current_sample]--;
+                    if (!threads_close)
+                    {
+                        pixels_left[current_sample]--;
+                    }
+                    else
+                    {
+                        continue;
+                    }
 
                     if (pixels_left[current_sample] <= 0)
                     {
-                        current_sample++;
+                        current_sample++;   
+
+                        if (current_sample >= world.samples)
+                        {
+                            threads_close = true;
+                        }
 
                         pixels_to_file = pixels;
                     }

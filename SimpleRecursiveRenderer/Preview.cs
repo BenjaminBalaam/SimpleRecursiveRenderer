@@ -76,6 +76,7 @@ namespace SimpleRecursiveRenderer
         string latest_save_file;
 
         // General global data
+        public bool tutorial_mode;
         bool mouse_clicked;
         bool mouse_can_scroll;
         bool shifting;
@@ -187,7 +188,14 @@ namespace SimpleRecursiveRenderer
             // Updates the ImGui IO state
             GuiController.Update(window, (float)e.Time);
 
-            ProcessGuiInput();
+            if (tutorial_mode)
+            {
+                ProcessTutorialGuiInput();
+            }
+            else
+            {
+                ProcessGuiInput();
+            }
         }
 
         public override void OnRenderFrame(FrameEventArgs e)
@@ -247,7 +255,14 @@ namespace SimpleRecursiveRenderer
             GL.PolygonMode(MaterialFace.FrontAndBack, PolygonMode.Fill);
             GL.Disable(EnableCap.PolygonOffsetLine);
 
-            DrawGui();
+            if (tutorial_mode)
+            {
+                DrawTutorialGui();
+            }
+            else
+            {
+                DrawGui();
+            }
 
             // Swaps the screen buffers so the screen is updated
             SwapBuffers();
@@ -556,6 +571,19 @@ namespace SimpleRecursiveRenderer
             world.resolution = resolution;
             world.samples = samples;
             world.bounces = bounces;
+        }
+
+        void ProcessTutorialGuiInput()
+        {
+            selected_object.position = objPos;
+            selected_object.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(objEuler));
+
+            selected_object.scale = objScale;
+
+            world.camera.position = viewPos;
+            world.camera.rotation = viewRot;
+
+            world.resolution = resolution;
         }
 
         void DrawGui()
@@ -919,6 +947,307 @@ namespace SimpleRecursiveRenderer
 
             // Checks if OpenGL has any errors
             ImGuiController.CheckGLError("End of frame");
+        }
+
+        void DrawTutorialGui()
+        {
+            // Creates the window
+            ImGui.Begin("Side Menu", windowFlags);
+
+            // Everything until the font is popped will use the small font
+            ImGui.PushFont(small_font);
+
+            // Creates a tab bar where the user can select different tabs
+            if (ImGui.BeginTabBar("Main"))
+            {
+                if (ImGui.BeginTabItem("Object"))
+                {
+                    ImGui.Text(selected_object.name);
+
+                    ImGui.Separator();
+
+                    ImGui.Text("Position");
+
+                    ImGui.Text("X-Axis");
+                    CreateIncrementors(0, ref objPos.X, 0.01f);
+
+                    ImGui.Text("Y-Axis");
+                    CreateIncrementors(1, ref objPos.Y, 0.01f);
+
+                    ImGui.Text("Z-Axis");
+                    CreateIncrementors(2, ref objPos.Z, 0.01f);
+
+                    ImGui.Text("Rotation");
+
+                    ImGui.Text("X-Axis");
+                    CreateIncrementors(3, ref objEuler.X, 0.1f);
+
+                    ImGui.Text("Y-Axis");
+                    CreateIncrementors(4, ref objEuler.Y, 0.1f);
+
+                    ImGui.Text("Z-Axis");
+                    CreateIncrementors(5, ref objEuler.Z, 0.1f);
+
+                    ImGui.Text("Scale");
+
+                    ImGui.Text("Size");
+                    CreateIncrementors(6, ref objScale.X, 0.002f);
+
+                    objScale.Y = objScale.X;
+                    objScale.Z = objScale.X;
+
+                    if (ImGui.Button("Edit Colour"))
+                    {
+                        material_open = "object";
+                    }
+
+                    if (material_open == "object")
+                    {
+                        bool is_open = true;
+                        selected_object.material.MaterialTutorialGui(ref is_open, small_font, uiDragSpeed);
+                        if (!is_open)
+                        {
+                            material_open = "";
+                        }
+                    }
+
+                    if (ImGui.Button("Focus Object"))
+                    {
+                        FocusOnObject();
+                    }
+
+                    if (ImGui.Button("Delete Object") && world.objects.Length > 1)
+                    {
+                        world.RemoveObject(selected_object);
+
+                        selected_object = world.objects[world.objects.Length - 1];
+
+                        ReassignGui();
+                    }
+
+                    ImGui.EndTabItem();
+                }
+                if (ImGui.BeginTabItem("Render"))
+                {
+                    ImGui.Text("Resolution");
+                    ImGui.DragInt("X", ref resolution.X, uiDragSpeed, 1, int.MaxValue);
+                    ImGui.DragInt("Y", ref resolution.Y, uiDragSpeed, 1, int.MaxValue);
+                }
+                ImGui.EndTabBar();
+            }
+
+            ImGui.Separator();
+
+            if (ImGui.Button("Return to Main Menu"))
+            {
+                if (CheckBeforeExit())
+                {
+                    // Close the mode
+                    Dispose();
+
+                    // Move to the menu
+                    window.ToMainMenu();
+
+                    return;
+                }
+            }
+
+            if (ImGui.Button("Save to file"))
+            {
+                file_browser_open = true;
+            }
+
+            if (file_browser_open)
+            {
+                ImGui.Begin("Save Project", windowFlags | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize);
+
+                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 510));
+
+                FileBrowser browser = FileBrowser.GetFilePicker(this, "C:/", "save", ".srr");
+
+                if (browser.Draw())
+                {
+                    if (browser.result)
+                    {
+                        SaveProject(browser.SelectedFile);
+
+                        FileBrowser.RemoveFilePicker(browser);
+                    }
+
+                    file_browser_open = false;
+
+                    if (close_after)
+                    {
+                        // Close the mode
+                        Dispose();
+
+                        if (closing_program)
+                        {
+                            // Close Program
+                            window.Close();
+                        }
+                        else
+                        {
+                            // Move to the main menu
+                            window.ToMainMenu();
+                        }
+
+                        return;
+                    }
+                }
+
+                ImGui.End();
+            }
+
+            if (ImGui.Button("Add Object"))
+            {
+                add_object_open = !add_object_open;
+            }
+
+            if (add_object_open)
+            {
+                ImGui.Begin("Add Object", ref add_object_open, ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse);
+
+                ImGui.SetWindowSize(new System.Numerics.Vector2(250, 320));
+
+                ImGui.Text("Add Object");
+
+                ImGui.Separator();
+
+                foreach (KeyValuePair<string, Func<Models.Object>> entry in Models.Object.DefaultObjects)
+                {
+                    if (ImGui.Button(entry.Key))
+                    {
+                        // Runs creation function
+                        Models.Object obj = entry.Value();
+
+                        // Adds to world
+                        world.AddObject(obj);
+
+                        add_object_open = false;
+                    }
+                }
+
+                ImGui.End();
+            }
+
+            // Sets the position to start drawing
+            ImGui.SetCursorPosY(ImGui.GetWindowSize().Y - (50 + ImGui.GetStyle().ItemSpacing.Y * 2));
+
+            // Everything until the font is popped will use the big font
+            ImGui.PushFont(big_font);
+
+            if (ImGui.Button("RENDER", new System.Numerics.Vector2(ImGui.GetWindowSize().X - ImGui.GetStyle().ItemSpacing.X * 2, 50)))
+            {
+                // Close the mode
+                Dispose();
+
+                // Move to the render mode
+                window.ToRender(world);
+
+                return;
+            }
+
+            ImGui.PopFont();
+
+            ImGui.PopFont();
+
+            ImGui.End();
+
+            ImGui.Begin("Outliner", windowFlags | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove);
+
+            ImGui.SetWindowPos(new System.Numerics.Vector2(window_size.X - 200, 0));
+            ImGui.SetWindowSize(new System.Numerics.Vector2(200, 300));
+
+            ImGui.Text("Outliner");
+
+            ImGui.Separator();
+
+            for (int i = 0; i < world.objects.Length; i++)
+            {
+                ImGui.PushItemWidth((200 - 2 * ImGui.GetStyle().ItemSpacing.X) / 2);
+
+                System.Numerics.Vector2 pos = ImGui.GetCursorPos();
+
+                string temp = world.objects[i].name;
+                ImGui.InputText("##InputText" + i, ref temp, 200);
+                world.objects[i].name = temp;
+
+                ImGui.SameLine();
+                ImGui.SetCursorPosX(pos.X + (200 - 2 * ImGui.GetStyle().ItemSpacing.X) / 2);
+
+                if (world.objects[i] == selected_object)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, new System.Numerics.Vector4(0.3f, 0.3f, 0.3f, 1.0f));
+                    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new System.Numerics.Vector4(0.3f, 0.3f, 0.3f, 1.0f));
+                    ImGui.PushStyleColor(ImGuiCol.ButtonActive, new System.Numerics.Vector4(0.3f, 0.3f, 0.3f, 1.0f));
+                }
+
+                float height = ImGui.CalcTextSize("Outliner").Y + 2 * ImGui.GetStyle().FramePadding.Y;
+
+                if (ImGui.Button("##Button" + i, new System.Numerics.Vector2((200 - 2 * ImGui.GetStyle().ItemSpacing.X) / 2, height)))
+                {
+                    selected_object = world.objects[i];
+                    ReassignGui();
+                }
+
+                if (world.objects[i] == selected_object)
+                {
+                    ImGui.PopStyleColor();
+                    ImGui.PopStyleColor();
+                    ImGui.PopStyleColor();
+                }
+
+                ImGui.PopItemWidth();
+            }
+
+            ImGui.End();
+
+            // Draws the close without saving window if necessary
+            if (window.close_confirm_open)
+            {
+                close_after = window.CloseConfirm(GuiController, "You have made changes since your last save,\nare you sure you want to close without saving?",
+                    () => { file_browser_open = true; },
+                    () => {
+                        // Close the mode
+                        Dispose();
+
+                        if (closing_program)
+                        {
+                            // Close Program
+                            window.Close();
+                        }
+                        else
+                        {
+                            // Move to the main menu
+                            window.ToMainMenu();
+                        }
+
+                        return;
+                    }
+                );
+            }
+
+            GuiController.Render();
+
+            // Checks if OpenGL has any errors
+            ImGuiController.CheckGLError("End of frame");
+        }
+
+        void CreateIncrementors(int i, ref float value, float change_factor)
+        {
+            ImGui.SameLine();
+            ImGui.Button("+##" + i);
+            if (ImGui.IsItemActive())
+            {
+                value += change_factor;
+            }
+            ImGui.SameLine();
+            ImGui.Button("-##" + i);
+            if (ImGui.IsItemActive())
+            {
+                value -= change_factor;
+            }
         }
 
         void LoadObject(string path)

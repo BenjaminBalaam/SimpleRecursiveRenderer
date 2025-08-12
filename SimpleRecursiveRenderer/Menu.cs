@@ -6,9 +6,17 @@ using OpenTK.Mathematics;
 using ImGuiNET;
 using SimpleRecursiveRenderer.Models;
 using System.ComponentModel;
+using System.Text.Json;
+using System.Runtime.InteropServices;
 
 namespace SimpleRecursiveRenderer
 {
+    [Serializable]
+    public struct JsonConfig
+    {
+        public bool tutorial_mode { get; set; }
+    }
+
     public class Menu : WindowMode
     {
         // Main Objects
@@ -25,6 +33,8 @@ namespace SimpleRecursiveRenderer
         // General global data
         bool mouse_can_scroll;
         bool file_browser_open;
+        bool starting_popup_open;
+        bool settings_open;
 
         public override void OnLoad()
         {
@@ -59,6 +69,23 @@ namespace SimpleRecursiveRenderer
             // General global data
             mouse_can_scroll = false;
             file_browser_open = false;
+            settings_open = false;
+
+            if (!File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "srr-config.json")))
+            {
+                starting_popup_open = true;
+            }
+            else
+            {
+                starting_popup_open = false;
+
+                using (StreamReader file = new StreamReader(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "srr-config.json")))
+                {
+                    JsonConfig json_config = JsonSerializer.Deserialize<JsonConfig>(file.ReadToEnd());
+
+                    window.tutorial_mode = json_config.tutorial_mode;
+                }
+            }
         }
 
         public override void OnUpdateFrame(FrameEventArgs e, MouseState mouseState, KeyboardState keyboardState)
@@ -195,14 +222,108 @@ namespace SimpleRecursiveRenderer
                 ImGui.PopFont();
             }
 
-            if (CreateButton("Exit", -2.0f))
+            if (CreateButton("Settings", -2.0f))
+            {
+                settings_open = true;
+            }
+
+            if (CreateButton("Exit", -3.0f))
             {
                 Close();
             }
 
-            ImGui.PopFont();
-
             ImGui.End();
+
+            if (settings_open)
+            {
+                ImGui.PushFont(tiny_font);
+
+                ImGui.Begin("Settings", ref settings_open, ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse);
+
+                if (!settings_open)
+                {
+                    using (StreamWriter file = new StreamWriter(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "srr-config.json")))
+                    {
+                        JsonConfig json_config = new JsonConfig
+                        {
+                            tutorial_mode = window.tutorial_mode
+                        };
+
+                        file.Write(JsonSerializer.Serialize(json_config));
+                    }
+                }
+
+                ImGui.SetWindowSize(new System.Numerics.Vector2(250, 320));
+                
+                ImGui.Checkbox("Reduced Settings Mode", ref window.tutorial_mode);
+
+                ImGui.PopFont();
+
+                ImGui.End();
+            }
+
+            if (starting_popup_open)
+            {
+                ImGui.PushFont(tiny_font);
+
+                ImGui.Begin("Use Reduced Settings Mode", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoSavedSettings);
+
+                ImGui.PushFont(small_font);
+                ImGui.Text("Reduced Settings Mode");
+                ImGui.PopFont();
+
+                ImGui.SetWindowSize(new System.Numerics.Vector2(420, 200));
+                ImGui.SetWindowPos(new System.Numerics.Vector2(window_size.X / 2 - 210, window_size.Y / 2 - 100));
+
+                ImGui.Text("Would you like to use the Reduced Settings Mode?\nThis is designed to help beginners learn the software.\nThis can be changed at any time in settings.");
+
+                ImGui.SetCursorPosX(10);
+                ImGui.SetCursorPosY(200 - (ImGui.CalcTextSize("Reduced Settings Mode").Y + 20));
+
+                if (ImGui.Button("Reduced Settings Mode"))
+                {
+                    starting_popup_open = false;
+                    
+                    window.tutorial_mode = true;
+
+                    using (StreamWriter file = new StreamWriter(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "srr-config.json")))
+                    {
+                        JsonConfig json_config = new JsonConfig
+                        {
+                            tutorial_mode = true
+                        };
+
+                        file.Write(JsonSerializer.Serialize(json_config));
+                    }
+                }
+
+                ImGui.SameLine();
+
+                ImGui.SetCursorPosX(420 - ImGui.CalcTextSize("Normal Mode").X - ImGui.GetStyle().ItemSpacing.X - 10);
+
+                if (ImGui.Button("Normal Mode"))
+                {
+                    starting_popup_open = false;
+
+                    window.tutorial_mode = false;
+
+                    using (StreamWriter file = new StreamWriter(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "srr-config.json")))
+                    {
+                        JsonConfig json_config = new JsonConfig
+                        {
+                            tutorial_mode = false
+                        };
+
+                        file.Write(JsonSerializer.Serialize(json_config));
+                    }
+                }
+
+                ImGui.End();
+
+                ImGui.PopFont();
+            }
+
+            ImGui.PopFont();
 
             GuiController.Render();
 

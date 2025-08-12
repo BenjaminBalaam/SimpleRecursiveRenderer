@@ -16,6 +16,8 @@ namespace SimpleRecursiveRenderer
 
         WindowMode current_mode;
 
+        public bool tutorial_mode;
+
         public bool close_confirm_open;
 
         bool close_once;
@@ -138,6 +140,7 @@ namespace SimpleRecursiveRenderer
             preview.Close = Close;
             preview.SwapBuffers = SwapBuffers;
             preview.window_size = ClientSize;
+            preview.tutorial_mode = tutorial_mode;
 
             preview.OnLoad();
         }
@@ -153,6 +156,7 @@ namespace SimpleRecursiveRenderer
             preview.Close = Close;
             preview.SwapBuffers = SwapBuffers;
             preview.window_size = ClientSize;
+            preview.tutorial_mode = tutorial_mode;
 
             preview.OnLoad();
         }
@@ -183,6 +187,7 @@ namespace SimpleRecursiveRenderer
             preview.Close = Close;
             preview.SwapBuffers = SwapBuffers;
             preview.window_size = ClientSize;
+            preview.tutorial_mode = tutorial_mode;
 
             preview.OnLoad();
 
@@ -214,6 +219,12 @@ namespace SimpleRecursiveRenderer
             render.OnLoad();
         }
 
+        World CreateDefaultWorld()
+        {
+            return new World(new Models.Object[] { Models.Object.DefaultCube() }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
+            new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);
+        }
+
         World CreateNewWorld()
         {
             return new World(new Models.Object[] {
@@ -227,12 +238,6 @@ namespace SimpleRecursiveRenderer
                 )
             }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
             new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0.1f), ClientSize, 50, 2);
-        }
-
-        World CreateDefaultWorld()
-        {
-            return new World(new Models.Object[] { Models.Object.DefaultCube() }, new Camera(new Vector3(4.330127f, 6.123724f, 4.330127f), new Quaternion(-0.353553f, 0.353553f, 0.146447f, 0.853553f), 45.0f),
-            new Material(new Color4(0.2f, 0.2f, 0.2f, 1.0f), 0, Color4.Black, 0, Color4.White, 0), ClientSize / 5, 500, 5);
         }
 
         World CreateSampleWorld1()

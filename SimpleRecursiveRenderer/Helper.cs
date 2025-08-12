@@ -1,4 +1,5 @@
-﻿using OpenTK.Mathematics;
+﻿using OpenTK.Audio.OpenAL;
+using OpenTK.Mathematics;
 
 namespace SimpleRecursiveRenderer
 {
@@ -45,6 +46,46 @@ namespace SimpleRecursiveRenderer
         public static Vector4 SystemToOpenTKVector4(System.Numerics.Vector4 v)
         {
             return new Vector4(v.X, v.Y, v.Z, v.W);
+        }
+
+        public static Vector3 NormaliseAndAbs(Vector3 v)
+        {
+            Vector3 n = v.Normalized();
+
+            if (n.X > 0)
+            {
+                return n;
+            }
+            else if (n.X < 0)
+            {
+                return -n;
+            }
+            else
+            {
+                if (n.Y > 0)
+                {
+                    return n;
+                }
+                else if (n.Y < 0)
+                {
+                    return -n;
+                }
+                else
+                {
+                    if (n.Z > 0)
+                    {
+                        return n;
+                    }
+                    else if (n.Z < 0)
+                    {
+                        return -n;
+                    }
+                    else
+                    {
+                        return n;
+                    }
+                }
+            }
         }
     }
 }

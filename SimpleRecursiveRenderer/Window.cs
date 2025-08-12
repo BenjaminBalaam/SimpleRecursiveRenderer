@@ -250,16 +250,25 @@ namespace SimpleRecursiveRenderer
             {
                 Matrix4 transform = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
 
-                foreach (Vector3 vert in obj.mesh.vertices)
-                {
-                    vert_list.AddRange(new[] { vert.X, vert.Y, vert.Z });
-                    vert_list.AddRange(new[] { obj.colour.R, obj.colour.G, obj.colour.B, obj.colour.A });
-                    vert_list.AddRange(Helper.Matrix4ToArray(transform));
-                }
-
                 foreach (Triangle tri in obj.mesh.triangles)
                 {
-                    tris_list.AddRange(new[] { tri.v1, tri.v2, tri.v3 });
+                    float scaler = 0.3f;
+                    Vector3 n = Helper.NormaliseAndAbs(Vector3.Cross(obj.mesh.vertices[tri.v2] - obj.mesh.vertices[tri.v1], obj.mesh.vertices[tri.v3] - obj.mesh.vertices[tri.v1]));
+                    Console.WriteLine(n);
+
+                    Color4 col = new Color4(obj.colour.R + scaler * n.X, obj.colour.G + scaler * n.Y, obj.colour.B + scaler * n.Z, obj.colour.A);
+
+                    vert_list.AddRange(new[] { obj.mesh.vertices[tri.v1].X, obj.mesh.vertices[tri.v1].Y, obj.mesh.vertices[tri.v1].Z,
+                                               col.R, col.G, col.B, col.A });
+                    vert_list.AddRange(Helper.Matrix4ToArray(transform));
+                    vert_list.AddRange(new[] { obj.mesh.vertices[tri.v2].X, obj.mesh.vertices[tri.v2].Y, obj.mesh.vertices[tri.v2].Z,
+                                               col.R, col.G, col.B, col.A });
+                    vert_list.AddRange(Helper.Matrix4ToArray(transform));
+                    vert_list.AddRange(new[] { obj.mesh.vertices[tri.v3].X, obj.mesh.vertices[tri.v3].Y, obj.mesh.vertices[tri.v3].Z,
+                                               col.R, col.G, col.B, col.A });
+                    vert_list.AddRange(Helper.Matrix4ToArray(transform));
+
+                    tris_list.AddRange(new [] { (uint)(vert_list.Count / 23 - 1), (uint)(vert_list.Count / 23 - 2), (uint)(vert_list.Count / 23 - 3) });
                 }
             }
 

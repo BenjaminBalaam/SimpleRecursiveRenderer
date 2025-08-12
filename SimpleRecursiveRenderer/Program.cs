@@ -21,7 +21,7 @@ namespace SimpleRecursiveRenderer
             new Camera(new Vector3(0.0f, 2.0f, 3.0f), new Quaternion(0.0f, 0.0f, 0.0f))
             );
 
-            using (Window window = new Window(800, 600, "Simple Recursive Renderer", world))
+            using (Window window = new Window(960, 540, "Simple Recursive Renderer", world))
             {
                 window.Run();
             }

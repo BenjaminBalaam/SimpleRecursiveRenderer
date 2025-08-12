@@ -40,6 +40,8 @@ namespace SimpleRecursiveRenderer
 
         System.Numerics.Vector4 bgColour = System.Numerics.Vector4.Zero;
 
+        Vector3 orbitPos = Vector3.Zero;
+
         public Window(int width, int height, string title, World world) : base(GameWindowSettings.Default, new NativeWindowSettings() { Size = (width, height), Title = title })
         {
             this.world = world;
@@ -133,6 +135,8 @@ namespace SimpleRecursiveRenderer
 
             float movement_speed = 0.01f;
             float look_speed = 0.2f;
+
+            movement_speed.ToString();look_speed.ToString();
         }
 
         protected override void OnRenderFrame(FrameEventArgs e)

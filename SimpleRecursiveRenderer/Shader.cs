@@ -71,12 +71,14 @@ namespace SimpleRecursiveRenderer
 
         public void Use(int width, int height, Matrix4 view)
         {
-            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(45.0f), width / height, 0.1f, 100.0f);
+
+            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(45.0f), (float)width / (float)height, 0.1f, 100.0f);
 
             GL.UseProgram(Handle);
 
             SetMatrix4("view", view);
             SetMatrix4("projection", projection);
+            
         }
 
         public void SetInt(string name, int data)

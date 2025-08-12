@@ -88,8 +88,7 @@ namespace SimpleRecursiveRenderer.Models
                         hit_λ = λ;
                         hit_obj = colliders[i];
                         hit_face = face;
-                        hit_normal = Helper.RemoveHomogeneity(new Vector4(n, 1) * projection.Inverted() * Matrix4.CreateFromQuaternion(view_rot)).Normalized();
-                        //hit_normal = Helper.RemoveHomogeneity(new Vector4(n, 0) * projection.Inverted() * view.Inverted()).Normalized();
+                        hit_normal = Helper.RemoveHomogeneity(new Vector4(n, 0) * projection.Inverted() * view.Inverted()).Normalized();
                         hit_position = Helper.RemoveHomogeneity(new Vector4(collision_pos, 1) * projection.Inverted() * view.Inverted());
 
                         hit = true;

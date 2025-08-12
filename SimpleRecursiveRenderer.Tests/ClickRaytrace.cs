@@ -30,13 +30,20 @@ namespace SimpleRecursiveRenderer.Tests
             Assert.AreEqual(new Vector3(0, 0, 1), ray.hit_normal);
         }
 
-        /*[Test]
+        [Test]
         public void FrontCube()
         {
-            Ray ray = Preview.ClickRaytrace(new Vector2(2, 2), new Vector3(0, 0, 2), Quaternion.Identity, 45.0f,
-                new Models.Object[] { new Models.Object(Mesh.DefaultCube(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "") },
-                new Vector2(1, 1)
-            );
+            World world = new World(Color4.Black, new Models.Object[] {
+                new Models.Object(Mesh.DefaultCube(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "")
+            }, new Camera(new Vector3(0, 0, 2), Quaternion.Identity));
+
+            Preview preview = (Preview)FormatterServices.GetUninitializedObject(typeof(Preview));
+            preview.window_size = new Vector2i(2, 2);
+            preview.world = world;
+
+            preview.InitialiseData();
+
+            Ray ray = preview.MouseRayCast(new Vector2(1, 1));
 
             Assert.That(ray.hit);
             Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.01f));
@@ -50,18 +57,23 @@ namespace SimpleRecursiveRenderer.Tests
         {
             Models.Object cube = new Models.Object(Mesh.DefaultCube(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(float.Pi / 4, float.Pi / 4, 0), new Color4(0, 0, 0, 1), "");
 
-            Ray ray = Preview.ClickRaytrace(new Vector2(2, 2), new Vector3(0, 0, 3), Quaternion.Identity, 45.0f,
-                new Models.Object[] { cube },
-                new Vector2(1, 1)
-            );
+            World world = new World(Color4.Black, new Models.Object[] { cube }, new Camera(new Vector3(0, 0, 3), Quaternion.Identity));
+
+            Preview preview = (Preview)FormatterServices.GetUninitializedObject(typeof(Preview));
+            preview.window_size = new Vector2i(2, 2);
+            preview.world = world;
+
+            preview.InitialiseData();
+
+            Ray ray = preview.MouseRayCast(new Vector2(1, 1));
 
             Assert.That(ray.hit);
             Assert.That(ray.hit_position.X, Is.EqualTo(0).Within(0.0001f));
             Assert.That(ray.hit_position.Y, Is.EqualTo(0).Within(0.0001f));
-            Assert.That(ray.hit_position.Z, Is.EqualTo(1.4351422f).Within(0.0001f));
+            Assert.That(ray.hit_position.Z, Is.EqualTo(1.41421342f).Within(0.0001f));
             Assert.That(ray.hit_normal.X, Is.EqualTo(0).Within(0.0001f));
-            Assert.That(ray.hit_normal.Y, Is.EqualTo(0.0579102635f).Within(0.0001f));
-            Assert.That(ray.hit_normal.Z, Is.EqualTo(-0.998321712f).Within(0.0001f));
+            Assert.That(ray.hit_normal.Y, Is.EqualTo(0.00144287501f).Within(0.0001f));
+            Assert.That(ray.hit_normal.Z, Is.EqualTo(1.0f).Within(0.0001f));
         }
 
         [Test]
@@ -70,18 +82,21 @@ namespace SimpleRecursiveRenderer.Tests
             Models.Object cube1 = new Models.Object(Mesh.DefaultCube(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "cube1");
             Models.Object cube2 = new Models.Object(Mesh.DefaultCube(), new Vector3(2, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "cube2");
 
-            Ray ray1 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(10.075363f, 5.843392f, 13.253492f), new Quaternion(-0.18362364f, 0.31325823f, 0.061871555f, 0.92969376f), 45.0f,
-                new Models.Object[] { cube1, cube2 },
-                new Vector2(5, 5)
-            );
+            World world = new World(Color4.Black, new Models.Object[] { cube1, cube2 }, 
+                new Camera(new Vector3(10.075363f, 5.843392f, 13.253492f), new Quaternion(-0.18362364f, 0.31325823f, 0.061871555f, 0.92969376f)));
+
+            Preview preview = (Preview)FormatterServices.GetUninitializedObject(typeof(Preview));
+            preview.window_size = new Vector2i(10, 10);
+            preview.world = world;
+
+            preview.InitialiseData();
+
+            Ray ray1 = preview.MouseRayCast(new Vector2(5, 5));
 
             Assert.That(ray1.hit);
             Assert.AreSame(ray1.hit_obj, cube1);
 
-            Ray ray2 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(10.075363f, 5.843392f, 13.253492f), new Quaternion(-0.18362364f, 0.31325823f, 0.061871555f, 0.92969376f), 45.0f,
-                new Models.Object[] { cube1, cube2 },
-                new Vector2(7, 5)
-            );
+            Ray ray2 = preview.MouseRayCast(new Vector2(7, 5));
 
             Assert.That(ray2.hit);
             Assert.AreSame(ray2.hit_obj, cube2);
@@ -92,18 +107,21 @@ namespace SimpleRecursiveRenderer.Tests
         {
             Models.Object floor = new Models.Object(Mesh.Floor(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
 
-            Ray ray1 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(0, 200, 200), Quaternion.FromEulerAngles(-float.Pi/4, 0, 0), 45.0f,
-                new Models.Object[] { floor },
-                new Vector2(5, 5)
-            );
+            World world = new World(Color4.Black, new Models.Object[] { floor },
+                new Camera(new Vector3(0, 200, 200), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0)));
+
+            Preview preview = (Preview)FormatterServices.GetUninitializedObject(typeof(Preview));
+            preview.window_size = new Vector2i(10, 10);
+            preview.world = world;
+
+            preview.InitialiseData();
+
+            Ray ray1 = preview.MouseRayCast(new Vector2(5, 5));
 
             Assert.That(ray1.hit);
             Assert.AreSame(ray1.hit_obj, floor);
 
-            Ray ray2 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(0, 200, 200), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f,
-                new Models.Object[] { floor },
-                new Vector2(5, 1)
-            );
+            Ray ray2 = preview.MouseRayCast(new Vector2(5, 1));
 
             Assert.IsFalse(ray2.hit);
         }
@@ -113,17 +131,23 @@ namespace SimpleRecursiveRenderer.Tests
         {
             Models.Object floor = new Models.Object(Mesh.Floor(), new Vector3(0, -1, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
 
-            Ray ray1 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(0, 49.204586f, 50.204575f), new Quaternion(-0.38268346f, 0, 0, 0.9238795f), 45.0f,
-                new Models.Object[] { floor },
-                new Vector2(5, 5)
-            );
+            World world1 = new World(Color4.Black, new Models.Object[] { floor },
+                new Camera(new Vector3(0, 49.204586f, 50.204575f), new Quaternion(-0.38268346f, 0, 0, 0.9238795f)));
+
+            Preview preview = (Preview)FormatterServices.GetUninitializedObject(typeof(Preview));
+            preview.window_size = new Vector2i(10, 10);
+            preview.world = world1;
+
+            preview.InitialiseData();
+
+            Ray ray1 = preview.MouseRayCast(new Vector2(5, 5));
 
             Assert.That(ray1.hit);
 
-            Ray ray2 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(0, 48.49748f, 49.49747f), new Quaternion(-0.38268346f, 0, 0, 0.9238795f), 45.0f,
-                new Models.Object[] { floor },
-                new Vector2(5, 5)
-            );
+            World world2 = new World(Color4.Black, new Models.Object[] { floor },
+                new Camera(new Vector3(0, 48.49748f, 49.49747f), new Quaternion(-0.38268346f, 0, 0, 0.9238795f)));
+
+            Ray ray2 = preview.MouseRayCast(new Vector2(5, 5));
 
             Assert.That(ray2.hit);
         }
@@ -134,19 +158,22 @@ namespace SimpleRecursiveRenderer.Tests
             Models.Object floor = new Models.Object(Mesh.Floor(), new Vector3(0, -1, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
             Models.Object cube = new Models.Object(Mesh.DefaultCube(), new Vector3(0, 0, 0), Quaternion.FromEulerAngles(0, 0, 0), new Color4(0, 0, 0, 1), "");
 
-            Ray ray1 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f,
-                new Models.Object[] { floor, cube },
-                new Vector2(5, 5)
-            );
+            World world = new World(Color4.Black, new Models.Object[] { floor, cube },
+                new Camera(new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0)));
+
+            Preview preview = (Preview)FormatterServices.GetUninitializedObject(typeof(Preview));
+            preview.window_size = new Vector2i(10, 10);
+            preview.world = world;
+
+            preview.InitialiseData();
+
+            Ray ray1 = preview.MouseRayCast(new Vector2(5, 5));
 
             Assert.That(ray1.hit_obj, Is.EqualTo(cube));
 
-            Ray ray2 = Preview.ClickRaytrace(new Vector2(10, 10), new Vector3(0.0f, 20.0f, 20.0f), Quaternion.FromEulerAngles(-float.Pi / 4, 0, 0), 45.0f,
-                new Models.Object[] { floor, cube },
-                new Vector2(5, 1)
-            );
+            Ray ray2 = preview.MouseRayCast(new Vector2(5, 1));
 
             Assert.That(ray2.hit_obj, Is.EqualTo(floor));
-        }*/
+        }
     }
 }

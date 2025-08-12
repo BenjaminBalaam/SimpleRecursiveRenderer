@@ -279,7 +279,7 @@ namespace SimpleRecursiveRenderer
             // Camera data
             camPos = world.camera.position;
             camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
-            camFOV = 45.0f;
+            camFOV = world.camera.FOV;
             // </>
 
             // Sets the initial camera orbit data

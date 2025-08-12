@@ -15,35 +15,35 @@ namespace SimpleRecursiveRenderer
                         new Vector3(0.0f, -1.0f, 0.0f),
                         new Quaternion(0.0f, 0.0f, 0.0f),
                         new Color4(1.0f, 1.0f, 1.0f, 1.0f),
-                        "Cube"
+                        "Floor"
                 ),
                 new Models.Object(
                         Mesh.DefaultCube(),
                         new Vector3(0.0f, 0.0f, 0.0f),
                         new Quaternion(0.0f, 0.0f, 0.0f),
                         new Color4(0.0f, 1.0f, 0.0f, 1.0f),
-                        "Cube"
+                        "Cube1"
                 ),
                 new Models.Object(
                         Mesh.DefaultCube(),
                         new Vector3(2.0f, 0.0f, 0.0f),
                         new Quaternion(0.0f, 0.0f, 0.0f),
                         new Color4(0.0f, 1.0f, 0.0f, 1.0f),
-                        "Cube"
+                        "Cube2"
                 ),
                 new Models.Object(
                         Mesh.DefaultCube(),
                         new Vector3(0.0f, 2.0f, 0.0f),
                         new Quaternion(0.0f, 0.0f, 0.0f),
                         new Color4(0.0f, 1.0f, 0.0f, 1.0f),
-                        "Cube"
+                        "Cube3"
                 ),
                 new Models.Object(
                         Mesh.DefaultCube(),
                         new Vector3(0.0f, 0.0f, 2.0f),
                         new Quaternion(0.0f, 0.0f, 0.0f),
                         new Color4(0.0f, 1.0f, 0.0f, 1.0f),
-                        "Cube"
+                        "Cube4"
                 )
             },
 

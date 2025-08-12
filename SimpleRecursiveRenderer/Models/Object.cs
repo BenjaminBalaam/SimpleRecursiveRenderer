@@ -1,4 +1,5 @@
 ﻿using OpenTK.Mathematics;
+using System.Xml.Serialization;
 
 namespace SimpleRecursiveRenderer.Models
 {

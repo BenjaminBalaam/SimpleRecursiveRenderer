@@ -7,23 +7,29 @@ namespace SimpleRecursiveRenderer
     public class Shader
     {
         int Handle;
+        int Compute;
 
-        public Shader(string vertexPath, string fragmentPath)
+        public Shader(string vertexPath, string fragmentPath, string computePath)
         {
 
             // Read in Shaders
 
             int VertexShader;
             int FragmentShader;
+            int ComputeShader;
 
             string VertexShaderSource = File.ReadAllText(vertexPath);
             string FragmentShaderSource = File.ReadAllText(fragmentPath);
+            string ComputeShaderSource = File.ReadAllText(computePath);
 
             VertexShader = GL.CreateShader(ShaderType.VertexShader);
             GL.ShaderSource(VertexShader, VertexShaderSource);
 
             FragmentShader = GL.CreateShader(ShaderType.FragmentShader);
             GL.ShaderSource(FragmentShader, FragmentShaderSource);
+
+            ComputeShader = GL.CreateShader(ShaderType.ComputeShader);
+            GL.ShaderSource(ComputeShader, ComputeShaderSource);
 
             // Compile Shaders
 
@@ -45,6 +51,15 @@ namespace SimpleRecursiveRenderer
                 Console.WriteLine(infoLog);
             }
 
+            GL.CompileShader(ComputeShader);
+
+            GL.GetShader(ComputeShader, ShaderParameter.CompileStatus, out int success3);
+            if (success3 == 0)
+            {
+                string infoLog = GL.GetShaderInfoLog(ComputeShader);
+                Console.WriteLine(infoLog);
+            }
+
             // Create the GPU Shader
 
             Handle = GL.CreateProgram();
@@ -54,10 +69,23 @@ namespace SimpleRecursiveRenderer
 
             GL.LinkProgram(Handle);
 
-            GL.GetProgram(Handle, GetProgramParameterName.LinkStatus, out int success);
-            if (success == 0)
+            GL.GetProgram(Handle, GetProgramParameterName.LinkStatus, out int success4);
+            if (success4 == 0)
             {
                 string infoLog = GL.GetProgramInfoLog(Handle);
+                Console.WriteLine(infoLog);
+            }
+
+            Compute = GL.CreateProgram();
+
+            GL.AttachShader(Compute, ComputeShader);
+
+            GL.LinkProgram(Compute);
+
+            GL.GetProgram(Compute, GetProgramParameterName.LinkStatus, out int success5);
+            if (success5 == 0)
+            {
+                string infoLog = GL.GetProgramInfoLog(Compute);
                 Console.WriteLine(infoLog);
             }
 
@@ -65,14 +93,21 @@ namespace SimpleRecursiveRenderer
 
             GL.DetachShader(Handle, VertexShader);
             GL.DetachShader(Handle, FragmentShader);
+            GL.DetachShader(Compute, ComputeShader);
             GL.DeleteShader(FragmentShader);
             GL.DeleteShader(VertexShader);
+            GL.DeleteShader(ComputeShader);
         }
 
-        public void Use(int width, int height, Matrix4 view)
+        public void ExecuteCompute()
+        {
+            GL.UseProgram(Compute);
+        }
+
+        public void Use(int width, int height, Matrix4 view, float FOV)
         {
 
-            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(45.0f), (float)width / (float)height, 0.1f, 100.0f);
+            Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(FOV), (float)width / (float)height, 0.1f, 100.0f);
 
             GL.UseProgram(Handle);
 

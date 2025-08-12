@@ -38,6 +38,8 @@ namespace SimpleRecursiveRenderer
         Vector3 camPos = Vector3.Zero;
         Vector3 camEuler = Vector3.Zero;
 
+        float camFOV = 45.0f;
+
         System.Numerics.Vector4 bgColour = System.Numerics.Vector4.Zero;
 
         float orbitDistance = 5;
@@ -61,7 +63,7 @@ namespace SimpleRecursiveRenderer
 
             VertexBufferObject = GL.GenBuffer();
 
-            shader = new Shader("shader.vert", "shader.frag");
+            shader = new Shader("shader.vert", "shader.frag", "shader.compute");
 
             VertexArrayObject = GL.GenVertexArray();
 
@@ -114,6 +116,7 @@ namespace SimpleRecursiveRenderer
             bgColour = Helper.OpenTKToSystemVector4((Vector4)world.bgColour);
 
             viewPos = world.camera.position;
+            //viewRot = Quaternion.FromAxisAngle(Vector3.UnitY, float.Pi/4);
         }
 
         protected override void OnUpdateFrame(FrameEventArgs e)
@@ -153,10 +156,10 @@ namespace SimpleRecursiveRenderer
 
             if (MouseState.IsButtonDown(MouseButton.Right))
             {
-                Vector3 axis = Vector3.UnitX; //Vector3.Cross((new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz, new Vector3(0, 1, 0));
-                viewRot *= Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * -look_speed);
+                Vector3 axis = Vector3.Cross((new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz, new Vector3(0, 1, 0));
+                viewRot = Quaternion.FromAxisAngle(axis, MouseState.Delta.Y * look_speed) * viewRot;
 
-                viewRot *= Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed);
+                viewRot = Quaternion.FromAxisAngle(new Vector3(0, 1, 0), MouseState.Delta.X * -look_speed) * viewRot;
 
                 viewPos = orbitPos + orbitDistance * (new Vector4(0, 0, 1, 1) * Matrix4.CreateFromQuaternion(viewRot)).Xyz.Normalized();
             }
@@ -169,6 +172,44 @@ namespace SimpleRecursiveRenderer
             if ((Helper.DegreesToRadians(camEuler) / (2 * float.Pi)).Normalized() * 2 * float.Pi != world.camera.rotation.ToEulerAngles())
             {
                 camEuler = Helper.RadiansToDegrees(world.camera.rotation.ToEulerAngles());
+            }
+
+            if (MouseState.IsButtonPressed(MouseButton.Left))
+            {
+                Models.Object[] objs = new Models.Object[world.objects.Length];
+
+                for (int i = 0; i < world.objects.Length; i++)
+                {
+                    Models.Object obj = world.objects[i];
+
+                    Matrix4 transform = Matrix4.CreateFromQuaternion(obj.rotation) * Matrix4.CreateTranslation(obj.position);
+                    Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
+                    Matrix4 projection = Matrix4.CreatePerspectiveFieldOfView(MathHelper.DegreesToRadians(camFOV), (float)ClientSize.X / (float)ClientSize.Y, 0.1f, 100.0f);
+
+                    Vector3[] verts = new Vector3[obj.mesh.vertices.Length];
+
+                    foreach (Triangle tri in obj.mesh.triangles)
+                    {
+                        verts[tri.v1] = (new Vector4(obj.mesh.vertices[tri.v1], 1) * transform * view * projection).Xyz;
+                        verts[tri.v2] = (new Vector4(obj.mesh.vertices[tri.v2], 1) * transform * view * projection).Xyz;
+                        verts[tri.v3] = (new Vector4(obj.mesh.vertices[tri.v3], 1) * transform * view * projection).Xyz;
+                    }
+
+                    foreach (Vector3 v in verts)
+                    {
+                        //Console.WriteLine(v);
+                    }
+                    //Console.WriteLine("#################");
+
+                    objs[i] = new Models.Object(new Mesh(verts, obj.mesh.triangles), obj.position, obj.rotation, obj.colour, obj.name);
+                }
+
+                Ray ray = new Ray(new Vector3(2 * MouseState.X / ClientSize.X - 1, -2 * MouseState.Y / ClientSize.Y + 1, 0), Vector3.UnitZ);
+
+                if (ray.Cast(objs))
+                {
+                    Console.WriteLine(ray.hit_obj.name);
+                }
             }
         }
 
@@ -184,7 +225,7 @@ namespace SimpleRecursiveRenderer
 
             Matrix4 view = Matrix4.CreateTranslation(-viewPos) * Matrix4.CreateFromQuaternion(viewRot.Inverted());
 
-            shader.Use(ClientSize.X, ClientSize.Y, view);
+            shader.Use(ClientSize.X, ClientSize.Y, view, camFOV);
 
             GL.BindVertexArray(VertexArrayObject);
             GL.DrawElements(PrimitiveType.Triangles, indices.Length, DrawElementsType.UnsignedInt, 0);
@@ -221,17 +262,19 @@ namespace SimpleRecursiveRenderer
                 if (ImGui.BeginTabItem("Camera"))
                 {
                     ImGui.Text("Position");
-                    ImGui.DragFloat("X: ", ref camPos.X, uiDragSpeed);
-                    ImGui.DragFloat("Y: ", ref camPos.Y, uiDragSpeed);
-                    ImGui.DragFloat("Z: ", ref camPos.Z, uiDragSpeed);
+                    ImGui.DragFloat("X", ref camPos.X, uiDragSpeed);
+                    ImGui.DragFloat("Y", ref camPos.Y, uiDragSpeed);
+                    ImGui.DragFloat("Z", ref camPos.Z, uiDragSpeed);
 
                     ImGui.Text("Rotation");
-                    ImGui.DragFloat("Pitch: ", ref camEuler.X, uiDragSpeed);
-                    ImGui.DragFloat("Yaw: ", ref camEuler.Y, uiDragSpeed);
-                    ImGui.DragFloat("Roll: ", ref camEuler.Z, uiDragSpeed);
+                    ImGui.DragFloat("Pitch", ref camEuler.X, uiDragSpeed);
+                    ImGui.DragFloat("Yaw", ref camEuler.Y, uiDragSpeed);
+                    ImGui.DragFloat("Roll", ref camEuler.Z, uiDragSpeed);
 
                     world.camera.position = camPos;
                     world.camera.rotation = Quaternion.FromEulerAngles(Helper.DegreesToRadians(camEuler));
+
+                    ImGui.DragFloat("FOV", ref camFOV, uiDragSpeed*2);
 
                     ImGui.EndTabItem();
                 }

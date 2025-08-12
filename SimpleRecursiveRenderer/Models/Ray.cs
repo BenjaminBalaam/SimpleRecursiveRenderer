@@ -9,11 +9,11 @@ namespace SimpleRecursiveRenderer.Models
         Vector3 position;
         Vector3 direction;
 
-        float hit_λ;
-        Object hit_obj;
-        Triangle hit_face;
-        Vector3 hit_normal;
-        Vector3 hit_position;
+        public float hit_λ;
+        public Object hit_obj;
+        public Triangle hit_face;
+        public Vector3 hit_normal;
+        public Vector3 hit_position;
 
         public Ray(Vector3 position, Vector3 direction)
         {

@@ -36,8 +36,8 @@ namespace SimpleRecursiveRenderer
             ImGui.GetStyle().WindowRounding = 0.0f;
 
             // <Fonts>
-            small_font = io.Fonts.AddFontFromFileTTF(@"ProggySquare.ttf", 30);
-            big_font = io.Fonts.AddFontFromFileTTF(@"ProggySquare.ttf", 50);
+            small_font = io.Fonts.AddFontFromFileTTF(@"Forque.ttf", 50);
+            big_font = io.Fonts.AddFontFromFileTTF(@"Forque.ttf", 90);
 
             // Reloads font textures for new fonts
             GuiController.CreateDeviceResources();

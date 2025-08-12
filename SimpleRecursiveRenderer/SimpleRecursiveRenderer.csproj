@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <None Remove="arial.ttf" />
-    <None Remove="ProggySquare.ttf" />
+    <None Remove="Forque.ttf" />
     <None Remove="ProggyVector.ttf" />
     <None Remove="shader.compute" />
     <None Remove="shader.frag" />
@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="ProggySquare.ttf">
+    <Content Include="Forque.ttf">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="ProggyVector.ttf">
